@@ -39,9 +39,9 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 #000
 @media(max-width:600px){#bb{gap:7px}#bb button{width:auto;flex:1;font-size:18px}}
 </style>
 <div class="bar" id="tl"><button id="me" class="pill" data-a="home" aria-label="Nhà của bạn"><span id="fw"><span id="face"></span><b id="lv">1</b></span><span><span id="nm"></span><span class="xpb"><span id="xp"></span></span><span class="xpb"><span id="rp"></span></span><span class="xpb"><span id="en"></span></span></span></button></div>
-<div class="bar" id="tr"><p class="pill" id="cw"><span id="coin">0</span></p><p class="pill"><img id="sky" class="ic" alt=""><span id="clk"><span id="clock"></span><small id="sea"></small></span></p></div>
+<div class="bar" id="tr"><p class="pill" id="rw" hidden></p><p class="pill" id="cw"><span id="coin">0</span></p><p class="pill"><img id="sky" class="ic" alt=""><span id="clk"><span id="clock"></span><small id="sea"></small></span></p></div>
 <p id="quest"></p>
-<div class="bar" id="zo"><p id="can" class="pill"></p><button id="evb" data-a="event" aria-label="Lễ hội"></button><button id="bmap" data-a="map" aria-label="Bản đồ"></button><button data-a="help" aria-label="Sổ tay">?</button></div>
+<div class="bar" id="zo"><p id="can" class="pill"></p><button id="bmap" data-a="map" aria-label="Bản đồ"></button><button data-a="help" aria-label="Sổ tay">?</button></div>
 <div id="joy" aria-hidden="true"><i></i></div><button id="act" class="go" data-a="act" hidden></button><nav class="bar" id="bb"><button id="bseed" data-a="seeds"></button><button data-a="shop" id="b2"></button><button data-a="build" id="b3"></button><button data-a="men" id="b5"></button><button data-a="pets" id="b4"></button><button data-a="bag" id="b1"></button></nav>
 <div id="wh"><p id="wt"></p><div class="hpb"><span id="whp"></span><b id="whn"></b></div><div id="wboss" hidden><b></b><span class="hpb bs"><span></span></span></div></div><div id="wb"><button data-w="out" aria-label="Rời rừng">Rời rừng</button><button data-w="eat" aria-label="Ăn hồi máu"><img class="ic" id="wfi" alt=""><b id="wfood">0</b></button><button data-w="0" aria-label="Xoay chém">Xoay</button><button data-w="1" aria-label="Gọi măng">Măng</button><button data-w="2" aria-label="Tiếng đàn">Đàn</button><button data-w="dodge" aria-label="Né">Né</button><button data-w="hit" aria-label="Đánh">Đánh</button></div><div id="gb"></div><div id="fade"></div><div id="talk" role="status" hidden></div><div id="tray" hidden></div><button id="done" class="go" data-a="done" hidden>Xong</button><p id="tip" role="status" hidden></p><div id="toast" aria-live="polite"></div>
 <style>
@@ -58,7 +58,7 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 #000
 </style>
 <style>
 /* điện thoại: nút gọn, cần di chuyển, chừa tai thỏ và thanh vuốt */
-#joy{display:none}#act{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:2;white-space:nowrap}#act:active{transform:translateX(-50%) translateY(2px)!important}.intro #act,.wild #act,.pan #act,.guest #act,body:has(#tray:not([hidden])) #act,body:has(#talk:not([hidden])) #act{display:none}
+#bmap{position:relative}#bmap.dot::after{content:'';position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:50%;background:#ee4b3a;box-shadow:0 0 0 2px var(--ln)}#joy{display:none}#act{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:2;white-space:nowrap}#act:active{transform:translateX(-50%) translateY(2px)!important}.intro #act,.wild #act,.pan #act,.guest #act,body:has(#tray:not([hidden])) #act,body:has(#talk:not([hidden])) #act{display:none}
 @media (pointer:coarse){
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:calc(env(safe-area-inset-bottom,0px)*.6)}
 #joy{display:block;position:fixed;left:calc(14px + var(--sl));bottom:calc(74px + var(--sb));width:104px;height:104px;border-radius:50%;background:rgba(46,27,34,.32);box-shadow:inset 0 0 0 3px rgba(255,241,207,.6);touch-action:none}#joy i{position:absolute;inset:30px;border-radius:50%;background:rgba(255,241,207,.88);box-shadow:0 0 0 3px var(--ln)}
