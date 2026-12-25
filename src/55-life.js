@@ -36,7 +36,8 @@ const BUILD = {
 const VIL = [ // công trình góp cho làng: [tên, xu, hàng góp, được gì]
   ['Đèn đường', 250, { lua: 6 }, 'Đường làng sáng đèn, tối vẫn có khách ghé sạp'], ['Đường gạch', 800, { ngo: 8, trung: 4 }, 'Lát gạch con đường, dân làng qua lại đông hơn'], ['Chợ phiên', 2000, { cachua: 10, caro: 6 }, 'Xe hàng về làng: sạp thêm 2 chỗ, đơn hàng trả thêm 15%'], ['Trường làng', 4500, { dau: 12, sua: 6 }, 'Trẻ con tới trường, kinh nghiệm nhận thêm 15%'], ['Đêm hội làng', 9000, { banhbi: 4, sinhto: 4 }, 'Tối nào cũng có pháo hoa và đèn lồng']
 ];
-const bmax = () => [2, 3, 4, 6][S.up.chuong], beastOK = k => k === 'ga' || k === 'vit' || k === 'ngong' || S.up.chuong > 0;
+/* Mỗi loài mở ít con rồi thêm dần: cứ 3 cấp được nuôi thêm một con, tới mức chuồng cho phép */
+const bmax = () => [2, 3, 4, 6][S.up.chuong], aniMax = k => clamp((FOWL.includes(k) ? 2 : 1) + Math.floor((S.lv - BEAST[k][1]) / 3), 0, bmax()), sellA = k => Math.round(BEAST[k][2] * (FOWL.includes(k) ? 1.6 : 2)), canSellA = k => S.ani.find(a => a.k === k && adult(a) && !a.rd && !a.sick && !a.dz), beastOK = k => k === 'ga' || k === 'vit' || k === 'ngong' || S.up.chuong > 0;
 const canVil = v => S.coin >= bk(v[1]) && Object.entries(v[2]).every(([k, n]) => have(k) >= n);
 function doVil() { const v = VIL[S.vil]; if (!v || !canVil(v)) return; pay(bk(v[1])); for (const k in v[2]) take(k, v[2][k]); S.vil++; if (S.vil === 3) S.shelf.push(null, null); UI.close(); SND.up(); rep(6); UI.show('vil', `Làng đã có ${v[0].toLowerCase()}!`, `<p class="cen">${v[3]}.</p><p class="cen">Cả làng cảm ơn bạn.</p>`, '<button class="go" data-a="close">Tuyệt vời</button>'); if (S.vil === 2) after(.2, reground); buildGrid(); save(); checkQuest(); }
 let jobs = []; const after = (s, f) => jobs.push([T + s, f]);
@@ -63,11 +64,20 @@ const QUEST = [
   ['Góp xây đèn đường cho làng', s => s.vil >= 1, 100, 'Nông trại cháu khá rồi, cùng làng xây thêm công trình nhé. Vào Xây dựng, mục Làng. Làng đông vui thì hàng cháu bán càng chạy.', 'vil', '#b3'],
   ['Sang giúp hàng xóm', s => s.st.help >= 2, 60, 'Bán anh em xa mua láng giềng gần. Mở Bản đồ, mục Hàng xóm, sang tưới cây bắt sâu giúp người ta. Hái trộm thì cũng được đấy, nhưng bị bắt là xấu mặt.', 'nei', '#bmap'],
   ['Ngủ một giấc cho khoẻ', s => s.st.sleep, 40, 'Làm mãi cũng ốm đấy cháu. Vạch xanh lá cạnh tên cháu là sức. Gần hết thì về nhà ngủ, hoặc mở kho lấy đồ ăn ra ăn.', 'sleep', () => [400, 330]],
-  ['Mở thêm đất vườn', s => s.plots.length > 12, 80], ['Nấu một món trong lò', s => s.st.cook >= 1, 80, 'Nông sản nấu lên bán được giá hơn nhiều. Ra lò nướng cạnh nhà thử một món xem.', 'cook', () => [690, 440]], ['Đặt 3 món trang trí', s => s.deco.length >= 3, 80], ['Dựng chuồng lớn', s => s.up.chuong >= 1, 120], ['Trồng một cây ăn quả', s => s.tree.some(t => t.k), 120], ['Lên nhà ngói', s => s.up.nha >= 2, 200, 'Lên nhà ngói thì ở được ba người làm. Thuê thêm thợ trồng trọt, chăn nuôi, bán hàng, bảo vệ, thợ xây, cháu đỡ phải làm tay từng việc.', 'house', '#b3'], ['Thuê người làm đầu tiên', s => s.men.length > 0, 200, 'Bấm nút Người làm ở thanh dưới để thuê. Nhớ trả lương đều, họ lên tay nghề thì làm nhanh hơn.', 'men', '#b5'], ['Bắt một tên trộm', s => s.st.thief >= 1, 150], ['Giao đủ 10 đơn hàng', s => s.st.order >= 10, 250], ['Đạt uy tín 75', s => s.rep >= 75, 300], ['Mở chợ phiên cho làng', s => s.vil >= 3, 400], ['Câu đủ 5 loài', s => Object.keys(s.alb).length >= 5, 400], ['Dựng nhà hai tầng', s => s.up.nha >= 3, 800], ['Tổ chức đêm hội làng', s => s.vil >= 5, 2000],
-  ['Trồng một cây ăn quả quý', s => s.tree.some(t => ['cam', 'vai', 'mit', 'saurieng'].includes(t.k)), 800], ['Nuôi đủ 5 loài vật', s => new Set(s.ani.map(a => a.k)).size >= 5, 1000], ['Có đủ 36 luống vườn', s => s.plots.length >= 36, 1500], ['Xây xong cả làng', s => s.vil >= 5, 2500], ['Lên cấp 20', s => s.lv >= 20, 5000], ['Nuôi đủ 10 loài vật', s => new Set(s.ani.map(a => a.k)).size >= 10, 8000],
-  ['Dạo thị trấn, thay bộ đồ mới', s => s.st.cloth, 300], ['Đổi 3 món ở chợ đổi đồ', s => (s.st.swap || 0) >= 3, 600],
-  ['Hạ 20 con quái trong Rừng Cổ', s => (s.st.mobK || 0) >= 20, 500], ['Cường hoá đồ 5 lần', s => (s.st.forge || 0) >= 5, 600], ['Hạ Mộc Tinh', s => s.w?.boss[0] > 0, 1500], ['Hạ Chằn Tinh', s => s.w?.boss[3] > 0, 6000], ['Hạ Đại Bàng', s => s.w?.boss[4] > 0, 12000]
+  ['Mở thêm đất vườn', s => s.plots.length > 12, 80], ['Nấu một món trong lò', s => s.st.cook >= 1, 80, 'Nông sản nấu lên bán được giá hơn nhiều. Ra lò nướng cạnh nhà thử một món xem.', 'cook', () => [690, 440]], ['Đặt 3 món trang trí', s => s.deco.length >= 3, 80], ['Dựng chuồng lớn', s => s.up.chuong >= 1, 120], ['Trồng một cây ăn quả', s => s.tree.some(t => t.k), 120], ['Lên nhà ngói', s => s.up.nha >= 2, 200, 'Lên nhà ngói thì ở được ba người làm. Thuê thêm thợ trồng trọt, chăn nuôi, bán hàng, bảo vệ, thợ xây, cháu đỡ phải làm tay từng việc.', 'house', '#b3'], ['Thuê người làm đầu tiên', s => s.men.length > 0, 200, 'Bấm nút Người làm ở thanh dưới để thuê. Nhớ trả lương đều, họ lên tay nghề thì làm nhanh hơn.', 'men', '#b5'], ['Bắt một tên trộm', s => s.st.thief >= 1, 150], ['Giao đủ 10 đơn hàng', s => s.st.order >= 10, 250], ['Đạt uy tín 75', s => s.rep >= 75, 300], ['Mở chợ phiên cho làng', s => s.vil >= 3, 400], ['Hạ 20 con quái trong Rừng Cổ', s => (s.st.mobK || 0) >= 20, 500], ['Cường hoá đồ 5 lần', s => (s.st.forge || 0) >= 5, 600], ['Câu đủ 5 loài', s => Object.keys(s.alb).length >= 5, 600], ['Hạ Mộc Tinh', s => s.w?.boss[0] > 0, 1500],
+  ['Dựng nhà hai tầng', s => s.up.nha >= 3, 1500], ['Nuôi đủ 5 loài vật', s => new Set(s.ani.map(a => a.k)).size >= 5, 1500], ['Đổi 3 món ở chợ đổi đồ', s => (s.st.swap || 0) >= 3, 1500], ['Hạ Hồ Tinh', s => s.w?.boss[1] > 0, 3000], ['Mở trường làng', s => s.vil >= 4, 2500], ['Có đủ 36 luống vườn', s => s.plots.length >= 36, 3000],
+  ['Trồng một cây ăn quả quý', s => s.tree.some(t => ['cam', 'vai', 'mit', 'saurieng'].includes(t.k)), 3000], ['Hạ Ngư Tinh', s => s.w?.boss[2] > 0, 5000], ['Tổ chức đêm hội làng', s => s.vil >= 5, 6000], ['Rèn vũ khí bậc 3', s => (s.w?.wp.t || 0) >= 2, 6000], ['Hạ Chằn Tinh', s => s.w?.boss[3] > 0, 10000],
+  ['Nuôi đủ 8 loài vật', s => new Set(s.ani.map(a => a.k)).size >= 8, 10000], ['Lên cấp 20', s => s.lv >= 20, 10000], ['Xây Miếu Thần Rừng', s => s.w?.b.mieu > 0, 12000], ['Hạ Đại Bàng', s => s.w?.boss[4] > 0, 25000], ['Lên cấp 30', s => s.lv >= 30, 50000]
 ];
+/* Mạch truyện: mỗi chương bắt đầu ở một việc, có lời kể riêng. Làng xong chương nào thì mở thêm chỗ cho người làm (SLOTQ) */
+const CHAP = [['Trồng 4 luống rau muống', 'Mảnh vườn cũ'], ['Cấy một thửa lúa', 'Bén đất'], ['Mở thêm đất vườn', 'An cư'],
+  ['Mở chợ phiên cho làng', 'Gọi người về', 'Ngày trước làng mình đông vui lắm. Rồi cổng rừng sau vườn tự dưng mở, yêu tinh mò xuống, người ta bỏ đi dần. Có chợ thì người mới về, mà muốn yên thì phải có ai dám bước qua cái cổng đó.'],
+  ['Dựng nhà hai tầng', 'Tiếng động trong rừng', 'Mộc Tinh ngã rồi, mấy nhà đã dọn về lại. Nhưng đêm qua bác vẫn nghe tiếng cười trên đồi. Cháu dựng nhà cho vững, rồi mình tính tiếp.'],
+  ['Trồng một cây ăn quả quý', 'Mùa hội', 'Trường có trống, chợ có người. Lâu lắm rồi bác mới dám nghĩ tới chuyện mở hội. Chỉ sợ dưới đầm với trong hang chưa chịu yên.'],
+  ['Nuôi đủ 8 loài vật', 'Chúa tể đỉnh gió', 'Còn một con nữa thôi, con đã mở cái cổng ngày ấy. Nó ở trên đỉnh, nhìn xuống làng mình từng đêm. Chuẩn bị cho kỹ rồi hẵng lên.']];
+const qIdx = t => QUEST.findIndex(q => q[0] === t), chapI = (n = S.q) => CHAP.reduce((r, c, i) => qIdx(c[0]) <= n ? i : r, 0);
+const SLOTQ = ['Lên nhà ngói', 'Mở chợ phiên cho làng', 'Hạ Mộc Tinh', 'Có đủ 36 luống vườn', 'Hạ Chằn Tinh', 'Hạ Đại Bàng'], slotN = () => SLOTQ.filter(t => S.q > qIdx(t)).length;
+const qRb = n => n > 28 ? 5 : n > 18 ? 2 : 0;
 const VILH = s => `Muốn làng to thì phải đi từng bước, trước mắt làng đang cần ${(VIL[s.vil]?.[0] || 'nghỉ ngơi').toLowerCase()}. Tìm cái búa, rồi hỏi chuyện của cả làng chứ đừng chỉ lo chuyện nhà mình.`;
 const QHINT = {
   'Mở thêm đất vườn': ['Mảnh đất sát vườn cháu có ai cắm cái biển gỗ, chắc là muốn bán.', s => [s.plots.length, 13]],
@@ -83,19 +93,23 @@ const QHINT = {
   'Nuôi đủ 5 loài vật': ['Chuồng đông mà toàn một giống thì buồn. Kiếm thêm bạn cho chúng nó đi.', s => [new Set(s.ani.map(a => a.k)).size, 5]],
   'Có đủ 36 luống vườn': ['Cái biển gỗ cạnh vườn vẫn còn đó.', s => [s.plots.length, 36]],
   'Lên cấp 20': ['Cứ thong thả, làm gì cũng ra kinh nghiệm cả.', s => [s.lv, 20]],
-  'Nuôi đủ 10 loài vật': ['Có giống phải mua, có giống chỉ dịp lễ mới gặp.', s => [new Set(s.ani.map(a => a.k)).size, 10]],
-  'Dạo thị trấn, thay bộ đồ mới': ['Con đường làng cứ đi mãi về phía đông là ra tới phố. Ăn mặc thế này ra phố người ta cười cho.'],
+  'Nuôi đủ 8 loài vật': ['Có giống phải mua, có giống chỉ dịp lễ mới gặp.', s => [new Set(s.ani.map(a => a.k)).size, 8]],
   'Đổi 3 món ở chợ đổi đồ': ['Ngoài phố có chỗ chẳng ai dùng tiền, đồ lấy đồ.', s => [s.st.swap || 0, 3]],
   'Hạ 20 con quái trong Rừng Cổ': ['Sau vườn có cái cổng cũ. Mang theo đồ ăn rồi hẵng bước qua.', s => [s.st.mobK || 0, 20]],
   'Cường hoá đồ 5 lần': ['Gỗ với quặng nhặt trong rừng đừng bán vội. Chỗ cổng rừng có lò rèn đấy.', s => [s.st.forge || 0, 5]],
   'Hạ Mộc Tinh': ['Tre trong rừng dạo này biết đi. Đi hết rừng tre khắc gặp kẻ đứng sau.'],
+  'Hạ Hồ Tinh': ['Qua khỏi rừng tre là đồi. Con cáo già trên đó khôn lắm, đừng đứng yên một chỗ.'],
+  'Hạ Ngư Tinh': ['Đầm sâu quanh năm sủi bọt. Nó không thích ai lảng vảng gần mặt nước.'],
+  'Mở trường làng': [VILH, s => [s.vil, 4]],
+  'Rèn vũ khí bậc 3': ['Rèn đủ tay thì món đồ cũ hoá món đồ mới. Tinh hoa của lũ yêu tinh cũng có lúc dùng tới.'],
+  'Xây Miếu Thần Rừng': ['Rừng cho mình nhiều thứ rồi. Gỗ lim, ngọc, tinh hoa, dựng lại cho thần rừng một chỗ đi cháu.'],
+  'Lên cấp 30': ['Chỉ còn thời gian thôi. Bác tin cháu.', s => [s.lv, 30]],
   'Hạ Chằn Tinh': ['Hang đá có tiếng thở. Ngày xưa Thạch Sanh cũng vào đúng chỗ đó.'],
   'Hạ Đại Bàng': ['Lên chỗ cao nhất, gió to nhất, rồi nhìn lên trời.'],
   'Mở chợ phiên cho làng': [VILH, s => [s.vil, 3]],
   'Tổ chức đêm hội làng': [VILH, s => [s.vil, 5]],
-  'Xây xong cả làng': [VILH, s => [s.vil, 5]],
 };
-function checkQuest() { const q = QUEST[S.q]; if (q && q[1](S)) { S.q++; UI.toast(`Xong việc: ${q[0]}`, 'coin', q[2]); coin(q[2]); SND.quest(); UI.quest(); save(); after(.9, talk); after(1.2, checkQuest); } }
+function checkQuest() { const q = QUEST[S.q]; if (q && q[1](S)) { const n = S.q++, rb = qRb(n), ch = CHAP[chapI()], op = SLOTQ.includes(q[0]); if (rb) rbAdd(rb); if (op) after(1, () => UI.toast('Mở thêm chỗ cho một người làm', 'tim')); if (ch[2] && qIdx(ch[0]) === S.q) { news.push([`Chương ${chapI() + 1}: ${ch[1]}`, `<div class="card two">${headSpr(NPC[4])}<p>${ch[2]}</p></div>`, 'Cháu nhớ rồi']); after(1.6, showNews); } UI.toast(`Xong việc: ${q[0]}`, 'coin', q[2]); coin(q[2]); SND.quest(); UI.quest(); save(); after(.9, talk); after(1.2, checkQuest); } }
 function talk() { if (guest) return; const q = QUEST[S.q]; if (!q?.[3] || S.told === S.q || !S.name) return; if (UI.isOpen()) return after(1, talk); const n = S.told = S.q; UI.talk(q[3]); setTimeout(() => S.told === n && ($('#talk').style.display = ''), 16000); }
 function target() { if (thief && !thief.run && !guest && !fish) return [thief.x, thief.y - 130]; const q = QUEST[S.q]; if (!q?.[5] || !S.name || fish || edit || guest) return null; return typeof q[5] === 'function' ? q[5]() : q[5]; }
 

@@ -1,5 +1,5 @@
 /* ───── Xe cộ: mua một lần, đi nhanh hơn. Đi xe thì xuống thú cưỡi và ngược lại ───── */
-const VEH = { xedap: ['Xe đạp', 1800, 5, 310], xemay: ['Xe máy', 0, 9, 420, 15] }, vehOn = () => !guest && S.vk && !mount() ? S.vk : '';
+const VEH = { xedap: ['Xe đạp', 0, 5, 310, 20], xemay: ['Xe máy', 0, 12, 420, 100] }, vehOn = () => !guest && S.vk && !mount() ? S.vk : '';
 const wheel = (x, r, a) => { f(el(x, -r, r), '#0000', { d: 0, w: 5 }); st(ln([x - Math.cos(a) * r, -r - Math.sin(a) * r], [x + Math.cos(a) * r, -r + Math.sin(a) * r]), '#b9b3a6', 1.6); st(ln([x + Math.sin(a) * r, -r - Math.cos(a) * r], [x - Math.sin(a) * r, -r + Math.cos(a) * r]), '#b9b3a6', 1.6); fl(el(x, -r, 3), '#8a8396'); };
 const vehSpr = (k, n) => spr('xe' + k + n, 130, 84, 65, 74, () => { const a = n * .5;
   if (k === 'xedap') { wheel(-25, 15, a); wheel(25, 15, a); for (const [p, q] of [[[-25, -15], [-7, -34]], [[-7, -34], [17, -34]], [[17, -34], [0, -13]], [[0, -13], [-25, -15]], [[0, -13], [-7, -34]], [[25, -15], [16, -44]]]) st(ln(p, q), LN, 7); for (const [p, q] of [[[-25, -15], [-7, -34]], [[-7, -34], [17, -34]], [[17, -34], [0, -13]], [[0, -13], [-25, -15]], [[0, -13], [-7, -34]], [[25, -15], [16, -44]]]) st(ln(p, q), '#4f9ed9', 3.4); f(rr(-18, -41, 20, 7, 3), '#6b4630', { d: 2 }); st(ln([9, -46], [21, -45]), LN, 5); f(rr(25, -46, 17, 13, 2), '#d8a060', { d: 2 }); }
