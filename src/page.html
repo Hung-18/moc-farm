@@ -41,8 +41,8 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 #000
 <div class="bar" id="tl"><button id="me" class="pill" data-a="home" aria-label="Nhà của bạn"><span id="fw"><span id="face"></span><b id="lv">1</b></span><span><span id="nm"></span><span class="xpb"><span id="xp"></span></span><span class="xpb"><span id="rp"></span></span><span class="xpb"><span id="en"></span></span></span></button></div>
 <div class="bar" id="tr"><p class="pill" id="cw"><span id="coin">0</span></p><p class="pill"><img id="sky" class="ic" alt=""><span id="clk"><span id="clock"></span><small id="sea"></small></span></p></div>
 <p id="quest"></p>
-<div class="bar" id="zo"><p id="can" class="pill"></p><button id="evb" data-a="event" aria-label="Lễ hội"></button><button id="bmap" data-a="map" aria-label="Bản đồ"></button><button data-a="help" aria-label="Sổ tay">?</button><button data-a="zin" aria-label="Phóng to">+</button><button data-a="zout" aria-label="Thu nhỏ">-</button></div>
-<nav class="bar" id="bb"><button id="bseed" data-a="seeds"></button><button data-a="shop" id="b2"></button><button data-a="build" id="b3"></button><button data-a="men" id="b5"></button><button data-a="pets" id="b4"></button><button data-a="bag" id="b1"></button></nav>
+<div class="bar" id="zo"><p id="can" class="pill"></p><button id="evb" data-a="event" aria-label="Lễ hội"></button><button id="bmap" data-a="map" aria-label="Bản đồ"></button><button data-a="help" aria-label="Sổ tay">?</button></div>
+<div id="joy" aria-hidden="true"><i></i></div><nav class="bar" id="bb"><button id="bseed" data-a="seeds"></button><button data-a="shop" id="b2"></button><button data-a="build" id="b3"></button><button data-a="men" id="b5"></button><button data-a="pets" id="b4"></button><button data-a="bag" id="b1"></button></nav>
 <div id="wh"><p id="wt"></p><div class="hpb"><span id="whp"></span><b id="whn"></b></div><div id="wboss" hidden><b></b><span class="hpb bs"><span></span></span></div></div><div id="wb"><button data-w="out" aria-label="Rời rừng">Rời rừng</button><button data-w="eat" aria-label="Ăn hồi máu"><img class="ic" id="wfi" alt=""><b id="wfood">0</b></button><button data-w="0" aria-label="Xoay chém">Xoay</button><button data-w="1" aria-label="Gọi măng">Măng</button><button data-w="2" aria-label="Tiếng đàn">Đàn</button><button data-w="dodge" aria-label="Né">Né</button><button data-w="hit" aria-label="Đánh">Đánh</button></div><div id="gb"></div><div id="fade"></div><div id="talk" role="status" hidden></div><div id="tray" hidden></div><button id="done" class="go" data-a="done" hidden>Xong</button><p id="tip" role="status" hidden></p><div id="toast" aria-live="polite"></div>
 <style>
 #dim{position:fixed;inset:0;background:rgba(46,27,34,.45)}
@@ -55,6 +55,27 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 #000
 #pan nav{display:flex;gap:9px}#pan nav button{flex:1;padding:4px}.me{display:flex;gap:16px;align-items:flex-end}.me img{width:108px;height:132px}.me label{flex:1;display:grid;gap:5px}input{width:100%;height:46px;font-size:24px;padding:0 10px;border:0;background:#fffaf0;box-shadow:inset 0 0 0 3px var(--ln);border-radius:0;-webkit-user-select:text;user-select:text}.opt{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.opt span{width:46px}.opt button{min-width:44px;padding:4px 10px}.opt button.on{outline:3px solid #ee6a48;outline-offset:3px}
 @media(max-width:420px){.card{gap:9px;padding:8px}.ani{width:55px;height:43px}.row .go{flex:1 1 100%}}
 #title{position:fixed;inset:0;display:grid;justify-items:center;align-content:space-between;padding:7vh 16px 9vh;pointer-events:none}#title>*{pointer-events:auto}#logo{width:min(690px,94vw)}#title .go{font-size:34px;min-height:64px;padding:6px 34px 10px}#load{position:fixed;inset:0;display:grid;place-content:center;background:#458c42;color:#fff6dc;font-size:30px}
+</style>
+<style>
+/* điện thoại: nút gọn, cần di chuyển, chừa tai thỏ và thanh vuốt */
+#joy{display:none}
+@media (pointer:coarse){
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:calc(env(safe-area-inset-bottom,0px)*.6)}
+#joy{display:block;position:fixed;left:calc(14px + var(--sl));bottom:calc(74px + var(--sb));width:104px;height:104px;border-radius:50%;background:rgba(46,27,34,.32);box-shadow:inset 0 0 0 3px rgba(255,241,207,.6);touch-action:none}#joy i{position:absolute;inset:30px;border-radius:50%;background:rgba(255,241,207,.88);box-shadow:0 0 0 3px var(--ln)}
+.intro #joy,.wild #joy,.pan #joy,#tray:not([hidden])~#joy,body:has(#tray:not([hidden])) #joy,body:has(#talk:not([hidden])) #joy{display:none}
+.bar{gap:6px}.bar .ic{width:26px;height:26px}.pill{height:34px;padding:0 7px 2px;font-size:19px;gap:3px}
+#tl{left:calc(8px + var(--sl));top:calc(8px + var(--st))}#tr{right:calc(8px + var(--sr));top:calc(8px + var(--st))}
+#me{height:48px!important;gap:5px;padding:0 7px 0 2px;font-size:18px}#me .head{width:36px;height:32px}#me>span{gap:2px}.xpb{height:6px!important}#me .xpb{width:56px}#lv{min-width:17px;font-size:15px;line-height:14px}#clk{font-size:18px}#clk small{font-size:14px}
+#quest{left:calc(8px + var(--sl));top:calc(64px + var(--st));font-size:17px;padding:3px 8px 4px 11px;max-width:min(250px,60vw)}#quest .ic{width:22px;height:22px;margin:-4px 0}
+#zo{right:calc(8px + var(--sr));top:calc(50px + var(--st));gap:8px}#zo button{width:40px;min-height:40px;font-size:24px}#zo #bmap{width:40px!important;padding:0 0 3px!important;display:grid;place-items:center}#zo #evb{padding:0;display:grid;place-items:center}
+#bb{padding:0 calc(6px + var(--sr)) calc(6px + var(--sb)) calc(6px + var(--sl));gap:6px}#bb button{flex:0 1 60px;width:60px;height:52px;min-height:0;font-size:15px;padding:2px 1px 4px;gap:0}
+#bb .head{width:32px;height:28px}
+#tray{bottom:calc(66px + var(--sb));padding:6px calc(8px + var(--sr)) 6px calc(8px + var(--sl))}#tray button{width:92px;font-size:18px;padding:3px 3px 6px}#tray small{font-size:15px}
+#talk{bottom:calc(72px + var(--sb));width:min(460px,calc(100vw - 30px - var(--sl) - var(--sr)));padding:8px 10px;font-size:18px;gap:9px}#tip{bottom:calc(72px + var(--sb));font-size:18px}#tray:not([hidden])~#tip{bottom:calc(200px + var(--sb))}#toast p{font-size:18px}
+#pan{font-size:20px}#pan h2{font-size:26px}#pan h3{font-size:22px}.bd{padding:10px;gap:9px}
+#wh{margin-left:var(--sl);margin-top:var(--st)}#wt{font-size:20px}#wb button{translate:calc(var(--sr) * -1) calc(var(--sb) * -1);scale:.86}#wb [data-w=out]{translate:calc(var(--sr) * -1) var(--st)}
+}
+@media (pointer:coarse) and (max-height:500px){#joy{bottom:calc(16px + var(--sb));left:calc(20px + var(--sl))}#pan{max-height:calc(100dvh - 34px);width:min(600px,calc(100vw - 40px - var(--sl) - var(--sr)))}#pan header{padding:3px 6px 3px 12px}#pan .x{min-height:38px}}
 </style>
 <div id="title" hidden><img id="logo" alt="Mộc Farm Village"><button class="go" data-a="start">Vào làng</button></div>
 <div id="dim" hidden></div><section id="pan" hidden></section><p id="load">Đang dựng làng...</p>
