@@ -104,7 +104,7 @@ function hit(x, y) {
   if (!guest) for (const b of boxes) t(b.x, b.y, 34, 66, () => walkTo(b.x, b.y + 6, () => evPick(b)), b.y + 400);
   if (!guest) for (const o of TF) t(o.x, o.y, 32, 120, () => { o.txt = T + 3; SND.ui(); });
   if (!guest) t(3650, 1176, 110, 250, () => walkTo(3650, 1230, () => { P.dir = 2; UI.fun(); }));
-  if (thief) t(thief.x, thief.y, 44, 124, () => chase()); for (const m of guest ? [] : S.men) t(m.x, m.y, 32, 120, () => { m.txt = [pick(['Cứ để tôi lo!', 'Hôm nay việc trôi chảy lắm.', `Tay nghề bậc ${manSkill(m)} rồi đó.`]), T + 2.6]; SND.ui(); });
+  if (thief) t(thief.x, thief.y, 44, 124, () => chase()); for (const m of guest ? [] : S.men) t(m.x, m.y, 32, 120, () => { m.txt = [pick(['Cứ để tôi lo!', 'Việc chạy đều lắm!', `Tay nghề bậc ${manSkill(m)} rồi đó.`]), T + 2.6]; SND.ui(); });
   if (!guest) ORCH.forEach((o, i) => t(o.x, o.y, S.tree[i].k ? 52 : 40, S.tree[i].k ? 130 : 40, () => walkTo(o.x, o.y + 34, () => { P.dir = 2; treeTap(i); }))); return b;
 }
 const plotAt = (x, y) => { const i = Math.floor((x - FIELD.x) / FIELD.w), j = Math.floor((y - FIELD.y) / FIELD.h); return i < 0 || j < 0 || i > 5 || j > 5 ? -1 : j * 6 + i; };

@@ -46,7 +46,7 @@ function paintTown() { // nền thị trấn, toạ độ thế giới
 }
 function townDraw(add) { // vật động: đài phun, vòng quay, người đứng quầy
   add(1064, () => put(spr('phun' + Math.floor(T * 6) % 3, 190, 134, 95, 106, () => phun(Math.floor(T * 6) % 3)), 3000, 1064)); add(1176, () => { const n = Math.floor(T * 2.4) % 8; put(spr('quay' + n, 260, 290, 130, 280, () => quay(n)), 3650, 1176); });
-  for (const o of TF) add(o.y, () => { shadow(o.x, o.y, 20); put(personSpr(dress(o.p), 0, (T + o.x) % 3.4 < .13 ? 4 : 0), o.x, o.y); if (o.txt > T) label(o.s, o.x, o.y - 136, '#3a2024', 0, 2); }); for (const [x, y] of TLAMP) add(y, () => { shadow(x, y, 12); put(spr('den', 44, 146, 22, 138, BLD.den), x, y); });
+  for (const o of TF) add(o.y, () => { shadow(o.x, o.y, 17); put(manSpr(dress(o.p), 0, (T + o.x) % 3.4 < .13 ? 4 : 0), o.x, o.y); if (o.txt > T) label(o.s, o.x, o.y - 112, '#3a2024', 0, 2); }); for (const [x, y] of TLAMP) add(y, () => { shadow(x, y, 12); put(spr('den', 44, 146, 22, 138, BLD.den), x, y); });
   for (const [x, y] of [[2880, 1160], [3120, 1160], [2640, 890], [3360, 890]]) add(y, () => { shadow(x, y, 26); put(decoSpr('ghe'), x, y); });
 }
 const TSPOT = [['Quần áo', 2560, 720, 2560, 852], ['Quán ăn', 3000, 700, 3000, 852], ['Vui chơi', 3440, 720, 3440, 852], ['Chợ đổi đồ', 2560, 1130, 2560, 1262], ['Vựa thu mua', 3340, 1120, 3380, 1272], ['Vòng quay', 3610, 960, 3650, 1230], ['Đài phun', 3000, 990, 3000, 1120]];

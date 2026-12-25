@@ -50,6 +50,8 @@ function person(L, dir, fr) {
 }
 const lookKey = L => [L.g, L.skin, L.hc, L.shirt, L.hat, L.hair, L.pants, L.khan, L.big, L.gray, L.beard, L.skirt, L.mask, L.kinh, L.bo].join();
 const personSpr = (L, dir, fr) => spr('p' + lookKey(L) + dir + fr, 108, 132, 54, 124, () => person(L, dir, fr));
+/* Người và thú cưng ngoài bản đồ vẽ nhỏ hơn cho cân với nhà cửa; ảnh trong bảng vẫn dùng personSpr cỡ to cho rõ mặt */
+const SM = .8, manSpr = (L, dir, fr) => spr('q' + lookKey(L) + dir + fr, 88, 108, 44, 100, () => at(0, 0, SM, 0, () => person(L, dir, fr)));
 
 /* ───── Con vật: quay phải, khung 0 đứng, 1–2 bước, 4 nhắm mắt ───── */
 const beady = (x, y, k = 1, shut) => shut ? st(ln([x - 3.5 * k, y], [x, y + 2 * k], [x + 3.5 * k, y]), LN, 2.2) : (fl(el(x, y, 3.2 * k, 4.2 * k), '#33242a'), fl(el(x - 1 * k, y - 1.6 * k, 1.3 * k), '#fff')), cheek = (x, y, k = 1) => fl(el(x, y, 4 * k, 2.6 * k), 'rgba(246,120,100,.45)');

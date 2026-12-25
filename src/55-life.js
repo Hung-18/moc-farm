@@ -41,7 +41,7 @@ const canVil = v => S.coin >= bk(v[1]) && Object.entries(v[2]).every(([k, n]) =>
 function doVil() { const v = VIL[S.vil]; if (!v || !canVil(v)) return; pay(bk(v[1])); for (const k in v[2]) take(k, v[2][k]); S.vil++; if (S.vil === 3) S.shelf.push(null, null); UI.close(); SND.up(); rep(6); UI.show('vil', `Làng đã có ${v[0].toLowerCase()}!`, `<p class="cen">${v[3]}.</p><p class="cen">Cả làng cảm ơn bạn.</p>`, '<button class="go" data-a="close">Tuyệt vời</button>'); if (S.vil === 2) after(.2, reground); buildGrid(); save(); checkQuest(); }
 let jobs = []; const after = (s, f) => jobs.push([T + s, f]);
 
-/* Trưởng làng: [việc, điều kiện, thưởng, lời dặn, khoá, chỗ cần tới] */
+/* Trưởng làng: [việc, điều kiện, thưởng, lời dặn, khoá, chỗ cần tới]. Manh mối và tiến độ của việc về sau nằm ở QHINT, chỉ gợi chứ không chỉ tận nơi */
 const firstPlot = t => { const i = S.plots.findIndex(t); return i < 0 ? plotXY(7) : plotXY(i); };
 const QUEST = [
   ['Trồng 4 luống rau muống', s => s.st.plant >= 4, 20, 'Chào cháu, bác là trưởng làng. Mảnh vườn này giờ là của cháu. Chạm vào luống đất trống, chọn rau muống, rồi chạm từng luống để gieo.', 'plant', () => firstPlot(p => !p.c)],
@@ -68,6 +68,33 @@ const QUEST = [
   ['Dạo thị trấn, thay bộ đồ mới', s => s.st.cloth, 300], ['Đổi 3 món ở chợ đổi đồ', s => (s.st.swap || 0) >= 3, 600],
   ['Hạ 20 con quái trong Rừng Cổ', s => (s.st.mobK || 0) >= 20, 500], ['Cường hoá đồ 5 lần', s => (s.st.forge || 0) >= 5, 600], ['Hạ Mộc Tinh', s => s.w?.boss[0] > 0, 1500], ['Hạ Chằn Tinh', s => s.w?.boss[3] > 0, 6000], ['Hạ Đại Bàng', s => s.w?.boss[4] > 0, 12000]
 ];
+const VILH = s => `Muốn làng to thì phải đi từng bước, trước mắt làng đang cần ${(VIL[s.vil]?.[0] || 'nghỉ ngơi').toLowerCase()}. Tìm cái búa, rồi hỏi chuyện của cả làng chứ đừng chỉ lo chuyện nhà mình.`;
+const QHINT = {
+  'Mở thêm đất vườn': ['Mảnh đất sát vườn cháu có ai cắm cái biển gỗ, chắc là muốn bán.', s => [s.plots.length, 13]],
+  'Đặt 3 món trang trí': ['Nhà cửa trống trơn thế kia, khách tới cũng buồn. Cửa hàng dạo này nhiều đồ xinh lắm.', s => [s.deco.length, 3]],
+  'Dựng chuồng lớn': ['Con vật to thì không chui vừa cái chuồng gà đâu. Chuyện dựng xây cứ tìm cái búa.'],
+  'Trồng một cây ăn quả': ['Phía dưới chuồng có mấy hố đất đào sẵn mà chẳng ai trồng gì, phí thật.'],
+  'Bắt một tên trộm': ['Đêm xuống hay có bóng người lảng vảng quanh vườn. Hôm nào thức khuya mà rình.'],
+  'Giao đủ 10 đơn hàng': ['Bảng tin lúc nào cũng có giấy mới, chỉ sợ cháu lười đọc.', s => [s.st.order, 10]],
+  'Đạt uy tín 75': ['Hàng ngon, giao đúng hẹn, giúp người làng, thì tự khắc người ta quý.', s => [Math.floor(s.rep), 75]],
+  'Câu đủ 5 loài': ['Dưới ao còn nhiều con cháu chưa gặp đâu. Nghe nói mèo thính mùi cá quý lắm.', s => [Object.keys(s.alb).length, 5]],
+  'Dựng nhà hai tầng': ['Nhà ngói rồi, giờ nhìn lên cao thêm chút nữa xem. Cái búa vẫn ở chỗ cũ.'],
+  'Trồng một cây ăn quả quý': ['Cam, vải, mít, sầu riêng. Giống quý lớn chậm, nhưng ăn được cả đời.'],
+  'Nuôi đủ 5 loài vật': ['Chuồng đông mà toàn một giống thì buồn. Kiếm thêm bạn cho chúng nó đi.', s => [new Set(s.ani.map(a => a.k)).size, 5]],
+  'Có đủ 36 luống vườn': ['Cái biển gỗ cạnh vườn vẫn còn đó.', s => [s.plots.length, 36]],
+  'Lên cấp 20': ['Cứ thong thả, làm gì cũng ra kinh nghiệm cả.', s => [s.lv, 20]],
+  'Nuôi đủ 10 loài vật': ['Có giống phải mua, có giống chỉ dịp lễ mới gặp.', s => [new Set(s.ani.map(a => a.k)).size, 10]],
+  'Dạo thị trấn, thay bộ đồ mới': ['Con đường làng cứ đi mãi về phía đông là ra tới phố. Ăn mặc thế này ra phố người ta cười cho.'],
+  'Đổi 3 món ở chợ đổi đồ': ['Ngoài phố có chỗ chẳng ai dùng tiền, đồ lấy đồ.', s => [s.st.swap || 0, 3]],
+  'Hạ 20 con quái trong Rừng Cổ': ['Sau vườn có cái cổng cũ. Mang theo đồ ăn rồi hẵng bước qua.', s => [s.st.mobK || 0, 20]],
+  'Cường hoá đồ 5 lần': ['Gỗ với quặng nhặt trong rừng đừng bán vội. Chỗ cổng rừng có lò rèn đấy.', s => [s.st.forge || 0, 5]],
+  'Hạ Mộc Tinh': ['Tre trong rừng dạo này biết đi. Đi hết rừng tre khắc gặp kẻ đứng sau.'],
+  'Hạ Chằn Tinh': ['Hang đá có tiếng thở. Ngày xưa Thạch Sanh cũng vào đúng chỗ đó.'],
+  'Hạ Đại Bàng': ['Lên chỗ cao nhất, gió to nhất, rồi nhìn lên trời.'],
+  'Mở chợ phiên cho làng': [VILH, s => [s.vil, 3]],
+  'Tổ chức đêm hội làng': [VILH, s => [s.vil, 5]],
+  'Xây xong cả làng': [VILH, s => [s.vil, 5]],
+};
 function checkQuest() { const q = QUEST[S.q]; if (q && q[1](S)) { S.q++; UI.toast(`Xong việc: ${q[0]}`, 'coin', q[2]); coin(q[2]); SND.quest(); UI.quest(); save(); after(.9, talk); after(1.2, checkQuest); } }
 function talk() { if (guest) return; const q = QUEST[S.q]; if (!q?.[3] || S.told === S.q || !S.name) return; if (UI.isOpen()) return after(1, talk); const n = S.told = S.q; UI.talk(q[3]); setTimeout(() => S.told === n && ($('#talk').style.display = ''), 16000); }
 function target() { if (thief && !thief.run && !guest && !fish) return [thief.x, thief.y - 130]; const q = QUEST[S.q]; if (!q?.[5] || !S.name || fish || edit || guest) return null; return typeof q[5] === 'function' ? q[5]() : q[5]; }
