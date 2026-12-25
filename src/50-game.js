@@ -53,7 +53,7 @@ function treeTap(i) { const t = S.tree[i], o = ORCH[i]; if (!t.k) return UI.shop
 function startFish() { fish = { s: 'wait', t: T + rnd(1.8, 4.5), x: DOCK.x - 150, y: DOCK.y + 6 }; P.f = true; P.dir = 1; SND.plop(); UI.tip('Phao chìm thì chạm thật nhanh'); }
 
 /* Trời đất */
-const DAY = 600, tod = () => (now() % DAY) / DAY, rain = () => window.__r ?? (S.lv > 1 && hash(Math.floor(now() / 210), 9) < .2); // một ngày trong game dài 10 phút
+const DAY = 600, tod = () => ((now() + S.sk) % DAY) / DAY, rain = () => window.__r ?? (S.lv > 1 && hash(Math.floor(now() / 210), 9) < .2); // một ngày trong game dài 10 phút
 const nightK = () => { if (window.__n != null) return window.__n; const t = tod(); return t < .62 ? 0 : t < .72 ? (t - .62) / .1 : t < .93 ? 1 : 1 - (t - .93) / .07; };
 const clock = () => { const m = Math.floor(((tod() * 24 + 6) % 24) * 60); return `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60 / 10 | 0)}0`; };
 
