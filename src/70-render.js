@@ -47,7 +47,7 @@ function render() {
   // hàng rào chuồng
   const post = () => spr('post', 70, 60, 35, 50, () => { for (const y of [-30, -16]) f(rr(-34, y, 68, 7, 2), '#d8a060', { d: 2 }); f(rr(-6, -42, 12, 44, 3), '#c98a50', { d: 3 }); }), vert = () => spr('postv', 24, 74, 12, 50, () => { f(rr(-4, -30, 8, 46, 2), '#d8a060', { d: 2 }); f(rr(-6, -42, 12, 44, 3), '#c98a50', { d: 3 }); });
   for (let x = PEN[0] + 30; x < PEN[2]; x += 60) if (x < 1780 || x > 1930) add(PEN[3] + 4, () => put(post(), x, PEN[3] + 4)); for (let y = PEN[1] + 20; y <= PEN[3]; y += 40) for (const x of [PEN[0], PEN[2]]) add(y + 3, () => put(vert(), x, y)); for (let x = PEN[0] + 30; x < PEN[2]; x += 60) if (x < 1610 || x > 2080 || x > 1760 && x < 1850) add(PEN[1], () => put(post(), x, PEN[1]));
-  if (!guest) { townDraw(add); evDraw(add); }
+  if (!guest) { townDraw(add); evDraw(add); ebDraw(add); buildDraw(add); }
   if (S.vil >= 1) for (const [x, y] of LAMP) add(y, () => { shadow(x, y, 12); put(spr('den', 44, 146, 22, 138, BLD.den), x, y); });
   for (const d of FM().deco) add(d.y, () => { shadow(d.x, d.y, 24); put(decoSpr(d.k), d.x, d.y); });
   for (const a of FM().ani) if (!a.rd || guest) add(a.y, () => { shadow(a.x, a.y, { bo: 38, trau: 40, ga: 20, vit: 20, cong: 24 }[a.k] || 28); const sleep = nk > .8 && !a.mv; put(aniSpr2(a.k, !adult(a), a.sick, a.mv ? 1 + Math.floor(a.ph) % 2 : a.love > T || sleep || (T + a.x) % 4 < .14 ? 4 : 0), a.x, a.y - (a.love > T ? Math.abs(Math.sin(T * 9)) * 10 : 0), { f: a.f, sy: a.mv ? 0 : 1 + Math.sin(T * 2.4 + a.x) * .018 }); const yy = a.y - (a.k === 'bo' ? 92 : 74) * (adult(a) ? 1 : .68); if (aniReady(a)) add2(a.x, yy, BEAST[a.k][5]); else if (!a.t) add2(a.x, yy, BEAST[a.k][3]); });
