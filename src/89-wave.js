@@ -3,19 +3,20 @@ const EBT = 900, EBX = 1310, EBY = 1085; // boss quay lại sau 15 phút kể t�
 const ms2 = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, ebUp = () => !!(EVB[EK()] && S.lv > 2 && S.eb?.k === EK() && now() >= S.eb.at), ebWait = () => Math.max(0, S.eb.at - now());
 let ebT = 0, gifts = [], giftT = 0;
 function ebTick() {
-  if (T < ebT) return; ebT = T + 1; rbHello(); const k = EK(); if (!k || !S.ev) { gifts = []; return; }
+  if (T < ebT) return; ebT = T + 1; rbHello(); feedHello(); const k = EK(); if (!k || !S.ev) { gifts = []; return; }
   if (EVB[k] && S.lv > 2) { if (S.eb?.k !== k) S.eb = { k, at: now(), hp: 1 }; if (ebUp() && !S.eb.said && !UI.isOpen() && !document.body.classList.contains('intro')) { S.eb.said = 1; SND.roar(); UI.toast(`${EVB[k][1]} vừa xuất hiện giữa làng! Dân làng đang kéo tới`, 'vay'); UI.evBtn(); save(); } }
   if (panel === 'event' && UI.et === 'nv' && S.eb) { const e = $('#ebs'); if (e) ebUp() !== (e.dataset.u === '1') ? UI.event() : ebUp() || (e.textContent = `Sau ${ms2(ebWait())}`); }
   // mưa quà: chập tối mỗi ngày trong game, tối đa 8 đợt một ngày thật
   const d = Math.floor((now() + S.sk) / DAY), h = tod(); if (h > .64 && h < .8 && S.gd !== d && (S.ev.r || 0) < 8 && S.lv > 1 && !guest && !UI.isOpen()) { S.gd = d; S.ev.r = (S.ev.r || 0) + 1; giftT = T + 40; SND.quest(); UI.toast('Mưa quà! Chạy tới hứng mau, còn 40 giây', EVS[k].tok); save(); }
 }
 function giftTick(dt) {
+  if (giftT > T && tod() < .6) { giftT = 0; gifts = []; } // ngủ tới sáng là hết mưa quà
   if (T < giftT && !guest) { if (Math.random() < dt * 2.4) { const x = clamp(P.x + rnd(-250, 250), 70, P.x > FW ? MW - 70 : FW - 40), y = clamp(P.y + rnd(-170, 170), 400, 1390), r = Math.random(); gifts.push({ x, y, h: 420, k: r < .34 ? EV()?.tok : r < .72 ? 'coin' : r < .9 ? 'hat' : 'phan' }); } }
   for (const g of gifts) { if (g.h > 0) g.h = Math.max(0, g.h - 260 * dt); else g.t = (g.t || 0) + dt; if (g.h < 70 && Math.hypot(g.x - P.x, (g.y - P.y) * 1.2) < 46 && g.k) { g.t = 9; if (g.k === 'coin') coin(2 + S.lv * 2, g.x, g.y - 60); else { give(g.k); burst(g.k, g.x, g.y - 20); say(`+1 ${NAME[g.k].toLowerCase()}`, g.x, g.y - 80, '#ffe9a0'); } SND.pop(); } }
   if (gifts.length) gifts = gifts.filter(g => (g.t || 0) < 2); for (const b of [...boxes]) if (Math.hypot(b.x - P.x, b.y - P.y) < 36) evPick(b); // đi ngang là nhặt
 }
 function ebDraw(add) {
-  for (const g of gifts) add(g.y, () => { shadow(g.x, g.y, 8 + 8 * (1 - g.h / 420)); put(itemSpr(g.k), g.x, g.y - 16 - g.h); });
+  for (const g of gifts) add(g.y, () => { shadow(g.x, g.y, 8 + 8 * (1 - g.h / 420)); const y = g.y - 12 - g.h; if (g.h > 0) put(spr('du', 60, 56, 30, 54, () => { for (const x of [-24, -8, 8, 24]) st(ln([x, -26], [0, -2]), LN, 1.6); f(sm([-26, -26], [-22, -42], [0, -52], [22, -42], [26, -26], [13, -30], [0, -26], [-13, -30]), '#e8433a', { d: 3 }); fl(sm([-7, -29], [-6, -46], [0, -50], [6, -46], [7, -29], [0, -26]), '#fff6e2'); }), g.x, y - 20); put(miniSpr(g.k), g.x, y, { a: g.k ? 1 : 0 }); }); if (giftT > T) label(`Mưa quà, còn ${Math.ceil(giftT - T)} giây`, P.x, P.y - 176, '#ffe066');
   if (!ebUp()) return; const Q = EVB[EK()], fr = Math.floor(T * 2) % 2; add(EBY, () => { shadow(EBX, EBY, 46); put(spr('EB' + Q[0] + fr, 190, 172, 95, 157, () => at(0, 0, .64, 0, () => BOSSA[Q[0]](fr))), EBX, EBY); label(Q[1], EBX, EBY - 172, '#ffd0c4'); });
   for (let i = 0; i < 3; i++) { const x = EBX + [-120, 118, -60][i], y = EBY + [10, 26, 62][i], p = NPC[i + 1]; add(y, () => { shadow(x, y, 20); put(personSpr(dress(p), (T * 5 + i | 0) % 2, 0), x, y - Math.abs(Math.sin(T * 5 + i * 2)) * 6, { f: x > EBX }); }); }
 }
@@ -37,5 +38,5 @@ let actO = null, actT = 0;
 function actTick() { if (T < actT) return; actT = T + .15; let b = null, bd = 88; if (!guest && !edit && !fish && !UI.isOpen()) { if (ebUp()) { const d = Math.hypot(P.x - EBX, P.y - EBY); if (d < 130) { b = { n: `Đánh ${EVB[EK()][1]}`, a: evBoss }; bd = 0; } } if (!b && hostOf() && Math.hypot(P.x - HX, P.y - HY) < 100) { b = { n: `Gặp ${hostOf()[0]}`, a: hostTalk }; bd = 0; } const H = herd(); if (!b && H.length) { b = { n: `Chăm cả chuồng (${H.length})`, a: herdAll }; bd = 0; } for (const o of THING) if (shown(o)) { const d = Math.hypot(P.x - o.x, P.y - o.y - (o.k === 'cau' ? 0 : 46)); if (d < bd) { bd = d; b = { n: ACTN[o.k] || 'Ghé vào', a: o.a }; } } } if (b?.n === actO?.n) return; actO = b; const e = $('#act'); e.hidden = !b; if (b) e.textContent = b.n; }
 Object.assign(ACT, { act: () => actO?.a() });
 Object.assign(ACT, { vax: () => { const L = vaxList(), v = L.reduce((s, a) => s + vaxCost(a), 0); if (!L.length || !pay(v)) return; for (const a of L) { a.vx = S.ct + VAX; a.dz = 0; } SND.quest(); UI.toast(`Đã tiêm phòng ${L.length} con`, 'thuocthu'); UI.shop('beast'); save(); }, vaxme: () => { if (!pay(60)) return; S.vx = S.ct + VAX; S.sick = 0; SND.quest(); UI.toast('Hơi nhói tí thôi, khoẻ rồi!', 'thuocthu'); UI.shop('beast'); save(); } });
-Object.assign(ACT, { tohost: () => { UI.close(); goTo(HX + 52, HY + 14); }, evcal: () => UI.event('lich') });
+Object.assign(ACT, { tohost: () => { UI.close(); goTo(HX + 52, HY + 14); } });
 Object.assign(ACT, { veh: d => vehGo(d.k) });

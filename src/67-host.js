@@ -11,4 +11,4 @@ const HX = 322, HY = 732, HOST = {
 const hostOf = () => HOST[EK()], hostLook = () => ({ n: hostOf()[0], hc: 0, shirt: 0, skin: 0, khan: null, ...hostOf()[1] });
 function hostDraw(add) { const h = hostOf(); if (!h) return; add(HY, () => { shadow(HX, HY, 20); put(personSpr(hostLook(), 0, T % 5 < .5 ? 3 : 0), HX, HY, { sy: 1 + Math.sin(T * 2.2) * .012 }); const i = Math.floor(T / 7) % (h[2].length * 2); if (Math.hypot(P.x - HX, P.y - HY) < 330 && i % 2 === 0) label(h[2][i / 2], HX, HY - 162, '#3a2024', 0, 2); else label(h[0], HX, HY - 140, '#ffe9a0'); if (evReady()) put(spr('hbang', 30, 50, 15, 44, () => { f(rr(-5, -38, 10, 24, 3), '#ffd23f', { d: 3 }); f(el(0, -6, 5.5), '#ffd23f', { d: 2 }); }), HX + 40, HY - 74 - Math.abs(Math.sin(T * 4)) * 8); }); }
 const hostHit = (x, y) => hostOf() && !guest && Math.abs(x - HX) < 40 && y > HY - 130 && y < HY + 12;
-function hostTalk() { SND.ui(); UI.event(evReady() ? 'nv' : UI.et === 'lich' ? 'nv' : UI.et); }
+function hostTalk() { SND.ui(); UI.event(evReady() ? 'nv' : UI.et); }

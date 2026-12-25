@@ -5,6 +5,7 @@ const demAt = s => Math.max(.3, 1 / (1 + s / supCap())), demSum = (k, n) => { le
 const unitP = k => PRICE[base(k)] * TIER[tier(k)][1], sellV = (k, n) => Math.max(n ? 1 : 0, Math.round(unitP(k) * market(k) * repK() * demSum(k, n) * (BF('sell') ? 1.2 : 1))), stallV = (k, n) => Math.max(1, Math.round(unitP(k) * 1.35 * demSum(k, n) * (BF('sell') ? 1.2 : 1)));
 /* Phân loại hàng: điểm lễ hội và tinh hoa boss khoá hẳn; đồ rừng, phân, hạt không lên sạp; người bán chỉ đụng nông sản và sản phẩm chuồng */
 const TOK = k => Object.values(EVS).some(e => e.tok === k), LOCK = k => TOK(k) || k === 'vay', STALL = k => !LOCK(k) && !['ung', 'hat', 'phan', 'go', 'quang', 'ngoc'].includes(k);
-const AUTOS = k => { const b = base(k); return STALL(k) && !COOK[b] && !['lua', 'ngo', 'carot'].includes(b) && (!!SEED[b] || !!FRUIT[b] || Object.values(FRUIT).some(f => f[7] === b) || Object.values(BEAST).some(a => a[5] === b)); };
+const keepN = k => S.ani.some(a => BEAST[a.k][3] === k) ? 20 : 5; // người bán chừa lại phần cho vật nuôi ăn
+const AUTOS = k => { const b = base(k); return STALL(k) && !COOK[b] && !['lua', 'ngo', 'carot', 'co'].includes(b) && (!!SEED[b] || !!FRUIT[b] || Object.values(FRUIT).some(f => f[7] === b) || Object.values(BEAST).some(a => a[5] === b)); };
 /* Hết lễ thì điểm lễ hội hết hạn, tự đổi thành xu */
 function tokExpire() { for (const e of Object.values(EVS)) { const n = raw(e.tok); if (!n || EV()?.tok === e.tok) continue; delete S.inv[e.tok]; const v = n * PRICE[e.tok]; S.coin += v; news.push([`Hết hội ${e.n}`, `<p class="cen">${n} ${NAME[e.tok].toLowerCase()} còn dư đã được đổi thành ${xu(v)}.</p><p class="cen">Thú, trang phục và đồ trang trí đã đổi thì giữ mãi.</p>`, 'Hẹn mùa sau']); showNews(); UI.hud(); save(); } }
