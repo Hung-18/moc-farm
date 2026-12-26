@@ -11,8 +11,8 @@ Object.assign(ITEM, {
   ximang() { f(sm([-20, -20], [20, -20], [23, 0], [20, 22], [-20, 22], [-23, 0]), '#c9c6cc', { d: 6, h: 4 }); f(rr(-18, -6, 36, 16, 2), '#4f8fc4', { d: 0, w: 2 }); st(ln([-10, 2], [10, 2]), '#fff', 3); st(ln([-20, -16], [20, -16]), '#8f8b98', 3); }
 });
 /* Xây dựng thì dùng vật liệu xây dựng. Chỉ đêm hội mới góp đồ ăn, vì phải làm cỗ */
-[{ go: 6 }, { gach: 20, cat: 10 }, { go: 20, gach: 20, ximang: 6 }, { go: 24, da: 16, gach: 50, ximang: 16 }, { go: 30, da: 20, banhbi: 4, sinhto: 4 }].forEach((m, i) => VIL[i][2] = m); VIL[4][3] = 'Dựng sân khấu, làm cỗ đãi cả làng. Tối nào cũng có pháo hoa và đèn lồng';
-Object.assign(BMAT, { chuong: [{ go: 12, da: 6 }, { go: 16, gach: 16, ximang: 4 }, { go: 24, gach: 40, ximang: 12, quang: 16 }], nha: [{ go: 16, gach: 30, cat: 10 }, { go: 30, gach: 60, ximang: 20, quang: 12 }], tuoi: [{ quang: 12, ximang: 4 }, { quang: 24, thachanh: 6, ximang: 10 }, { quang: 40, thachanh: 14, ngoc: 4 }], rao: [{ go: 4 }, { go: 20 }, { gach: 60, ximang: 12, da: 10 }] });
+[{ go: 6 }, { gach: 20, cat: 10 }, { go: 20, gach: 20, ximang: 6 }, { go: 24, da: 16, gach: 50, ximang: 16 }, { go: 40, da: 30, banhbi: 8, sinhto: 8, trungngong: 4 }].forEach((m, i) => VIL[i][2] = m); VIL[4][3] = 'Dựng sân khấu, làm cỗ đãi cả làng. Tối nào cũng có pháo hoa và đèn lồng';
+Object.assign(BMAT, { chuong: [{ go: 12, da: 6 }, { go: 16, gach: 16, ximang: 4 }, { go: 24, gach: 40, ximang: 12, quang: 16 }], nha: [{ go: 16, gach: 30, cat: 10 }, { go: 30, gach: 60, ximang: 20, quang: 12 }], tuoi: [{ quang: 12, ximang: 4 }, { quang: 24, thachanh: 6, ximang: 10 }, { quang: 40, thachanh: 14, ngoc: 4 }], kinh: [{ go: 24, gach: 30, cat: 20, quang: 12 }], mieu: [{ go: 40, da: 30, gach: 30, ngoc: 3 }], rao: [{ go: 4 }, { go: 20 }, { gach: 60, ximang: 12, da: 10 }] });
 Object.assign(GATES, { dong: 'Góp xây đèn đường cho làng' }); GATEN.dong = 'đường lên Đồng Cỏ'; GATEWHY.dong = 'Lối lên đồng cỏ rậm quá, chưa qua được. Trưởng làng đang tính phát đường';
 const DSPOTS = [['Chuồng', 800, 560, 800, 680], ['Rừng cây', 230, 460, 300, 600], ['Bãi cỏ', 780, 1000, 790, 960], ['Bãi cát', 1290, 1000, 1220, 1060], ['Về làng', 190, 1330, 110, 1344]].map(([n, a, b, x, y]) => [n, GX + a, b, GX + x, y]);
 const streamX = y => GX + 1400 + Math.sin(y / 130) * 34, inStream = (x, y) => x > streamX(y) - 52 && x < MW + 40;
@@ -22,8 +22,8 @@ JOB.muc = ['Người chăn thả', 'Ở hẳn trên Đồng Cỏ: thu sữa, len
 /* Gần cái gì thì làm được việc đó: nút hành động và chạm tay dùng chung danh sách này */
 function dcList() {
   const L = [], G0 = S.gr, old = t => now() - (t || 0) > GRT;
-  DTREE.forEach((o, i) => old(G0.tr[i]) && L.push({ ...o, n: 'Chặt cây', h: 170, w: 40, s: 2.2, e: 4, go: () => { G0.tr[i] = now(); const n = 2 + (Math.random() < .4); give('go', n); burst('go', o.x, o.y - 40, n); xp(5); S.st.chop = (S.st.chop || 0) + 1; } }));
-  DROCK.forEach((o, i) => old(G0.rk[i]) && L.push({ ...o, n: 'Đập đá', h: 60, w: 40, s: 2.4, e: 5, go: () => { G0.rk[i] = now(); const n = 2 + (Math.random() < .3); give('da', n); burst('da', o.x, o.y - 20, n); xp(5); } }));
+  DTREE.forEach((o, i) => old(G0.tr[i]) && L.push({ ...o, n: 'Chặt cây', h: 170, w: 40, s: 2.2, e: 4, go: () => { G0.tr[i] = now(); const n = 2 + (Math.random() < .4 + chopK()); give('go', n); burst('go', o.x, o.y - 40, n); xp(5); S.st.chop = (S.st.chop || 0) + 1; } }));
+  DROCK.forEach((o, i) => old(G0.rk[i]) && L.push({ ...o, n: 'Đập đá', h: 60, w: 40, s: 2.4, e: 5, go: () => { G0.rk[i] = now(); const n = 2 + (Math.random() < .3 + chopK()); give('da', n); burst('da', o.x, o.y - 20, n); xp(5); } }));
   DSAND.forEach((o, i) => old(G0.sd[i]) && L.push({ ...o, n: 'Xúc cát', h: 50, w: 46, s: 1.8, e: 3, go: () => { G0.sd[i] = now(); give('cat', 4); burst('cat', o.x, o.y - 20, 4); xp(4); } }));
   DMUSH.forEach((o, i) => now() - (G0.mu[i] || 0) > (rain() ? 900 : 2700) && L.push({ ...o, n: 'Hái nấm', h: 40, w: 40, s: .8, e: 1, go: () => { G0.mu[i] = now(); const n = 1 + (Math.random() < .4); give('nam', n); burst('nam', o.x, o.y - 10, n); xp(3); } }));
   BUSH.forEach((o, i) => !G0.bu[i] && L.push({ ...o, n: 'Phát quang', h: 56, w: 44, s: 1.6, e: 4, lv: LOTLV[o.l], go: () => { G0.bu[i] = 1; give('co', 3); burst('co', o.x, o.y - 20, 3); if (Math.random() < .4) { give('go'); burst('go', o.x, o.y - 20); } xp(6); puff(o.x, o.y - 10, '#6cba4a', 14, 110); if (lotDone(o.l)) { S.gr.g += 40; SND.quest(); UI.toast(`Dọn xong một bãi cỏ, thả thêm được 3 con`, 'co'); } } }));
@@ -54,7 +54,7 @@ function dcTick(dt) {
   if (!dark) { if (G0.in || G0.nw) { G0.in = G0.nw = 0; for (const a of H) { a.wb = 0; gzPos(a); } } return; }
   if (G0.in) return; if (G0.barn > 1 || G0.barn && (dogOK() || mucd())) { G0.in = 1; if (P.x > GX) UI.toast('Đàn đã vào chuồng ngủ', 'co'); return; }
   if (!G0.nw) { G0.nw = S.ct + 26; UI.toast(G0.barn ? 'Trời tối rồi, lên Đồng Cỏ lùa đàn vào chuồng kẻo sói' : 'Trời tối, đàn trên Đồng Cỏ chưa có chuồng, coi chừng sói', 'co'); }
-  if (S.ct > G0.nw && !wolf && !wild) { G0.nw = S.ct + 55; wolf = { x: GX + 60, y: rnd(700, 1200), t: T, ph: 0, a: pick(H) }; SND.warn(); UI.toast(P.x > GX ? 'Sói! Chạm vào nó để đuổi' : 'Nghe tiếng sói tru trên Đồng Cỏ!', 'soi'); }
+  if (S.ct > G0.nw && !wolf) { G0.nw = S.ct + 55; wolf = { x: GX + 60, y: rnd(700, 1200), t: T, ph: 0, a: pick(H) }; SND.warn(); UI.toast(P.x > GX ? 'Sói! Chạm vào nó để đuổi' : 'Nghe tiếng sói tru trên Đồng Cỏ!', 'soi'); }
 }
 /* Thả ngoài đồng thì tự gặm cỏ, khỏi phải mang cỏ tới. Hết cỏ thì vẫn đói như thường */
 function graze(a) { if (!a.gz || a.t || a.dz || S.gr.g < 8) return; S.gr.g -= 8; a.t = now(); a.m = adult(a) ? 1 : 0; a.hc = null; a.sick = 0; }

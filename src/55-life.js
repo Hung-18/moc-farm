@@ -31,15 +31,16 @@ function whack() { if (!mole) return; tire(.4); const [x, y] = plotXY(mole.i); S
 /* Xây dựng: [tên, mô tả từng cấp, giá từng cấp, cấp người chơi cần] */
 const BUILD = {
   gieng: ['Giếng nước', ['Múc nước ngay cạnh vườn, khỏi ra ao'], [180], [2]], binh: ['Bình tưới', ['Chứa 14 gáo', 'Chứa 24 gáo'], [120, 600], [2, 5]], chuong: ['Chuồng trại', ['Dựng chuồng lớn, nuôi được bò. Mỗi loài 3 con', 'Mỗi loài 4 con', 'Mỗi loài 6 con'], [450, 1600, 5000], [4, 7, 10]],
-  nha: ['Nhà ở', ['Từ chòi lá lên nhà ngói, quà mỗi ngày nhiều hơn', 'Nhà hai tầng khang trang, quà mỗi ngày gấp đôi'], [700, 4500], [4, 9]], tuoi: ['Vòi tưới tự động', ['Tự tưới 12 luống đầu', 'Tự tưới 24 luống', 'Tự tưới cả vườn'], [2200, 4800, 9000], [8, 10, 12]]
+  nha: ['Nhà ở', ['Từ chòi lá lên nhà ngói, quà mỗi ngày nhiều hơn', 'Nhà hai tầng khang trang, quà mỗi ngày gấp đôi'], [700, 4500], [4, 9]], tuoi: ['Vòi tưới tự động', ['Tự tưới 12 luống đầu', 'Tự tưới 24 luống', 'Tự tưới cả vườn'], [2200, 4800, 9000], [8, 10, 12]], kinh: ['Nhà kính', ['Che nắng che lạnh cho vườn: cây nào cũng lớn như hợp mùa, quanh năm'], [6500], [9]], mieu: ['Miếu Thần Nông', ['Cây trong vườn lớn nhanh hơn 10%, được cho giống linh chi'], [14000], [14]]
 };
 const VIL = [ // công trình góp cho làng: [tên, xu, hàng góp, được gì]
   ['Đèn đường', 250, { lua: 6 }, 'Đường làng sáng đèn, tối vẫn có khách ghé sạp'], ['Đường gạch', 800, { ngo: 8, trung: 4 }, 'Lát gạch con đường, dân làng qua lại đông hơn'], ['Chợ phiên', 2000, { cachua: 10, caro: 6 }, 'Xe hàng về làng: sạp thêm 2 chỗ, đơn hàng trả thêm 15%'], ['Trường làng', 4500, { dau: 12, sua: 6 }, 'Trẻ con tới trường, kinh nghiệm nhận thêm 15%'], ['Đêm hội làng', 9000, { banhbi: 4, sinhto: 4 }, 'Tối nào cũng có pháo hoa và đèn lồng']
 ];
 /* Mỗi loài mở ít con rồi thêm dần: cứ 3 cấp được nuôi thêm một con, tới mức chuồng cho phép */
 const bmax = () => [2, 3, 4, 6][S.up.chuong], aniMax = k => clamp((FOWL.includes(k) ? 2 : 1) + Math.floor((S.lv - BEAST[k][1]) / 3), 0, bmax()) + (FOWL.includes(k) ? 0 : S.gr.barn), sellA = (k, a = canSellA(k)) => Math.round(BEAST[k][2] * (FOWL.includes(k) ? 1.6 : 1.8) * (1 + (a?.s || 0) * .25)), canSellA = k => k === 'heo' ? null : [...S.ani].sort((a, b) => starOf(a) - starOf(b)).find(a => a.k === k && adult(a) && !a.rd && !a.sick && !a.dz), beastOK = k => k === 'ga' || k === 'vit' || k === 'ngong' || S.up.chuong > 0;
-const canVil = v => S.coin >= bk(v[1]) && Object.entries(v[2]).every(([k, n]) => have(k) >= n);
-function doVil() { const v = VIL[S.vil]; if (!v || !canVil(v)) return; pay(bk(v[1])); for (const k in v[2]) take(k, v[2][k]); S.vil++; if (S.vil === 3) S.shelf.push(null, null); UI.close(); SND.up(); rep(6); UI.show('vil', `Làng đã có ${v[0].toLowerCase()}!`, `<p class="cen">${v[3]}.</p><p class="cen">Cả làng cảm ơn bạn.</p>`, '<button class="go" data-a="close">Tuyệt vời</button>'); if (S.vil === 2) after(.2, reground); buildGrid(); save(); checkQuest(); }
+/* Đêm hội là hồi kết nên phải đợi truyện đi tới đó */
+const vilWait = v => v === VIL[4] && S.q < qIdx('Tổ chức đêm hội làng'), canVil = v => !vilWait(v) && S.coin >= bk(v[1]) && Object.entries(v[2]).every(([k, n]) => have(k) >= n);
+function doVil() { const v = VIL[S.vil]; if (!v || !canVil(v)) return; pay(bk(v[1])); for (const k in v[2]) take(k, v[2][k]); S.vil++; if (S.vil === 3) S.shelf.push(null, null); UI.close(); SND.up(); rep(6); if (S.vil === 5) { buildGrid(); save(); checkQuest(); return theEnd(); } UI.show('vil', `Làng đã có ${v[0].toLowerCase()}!`, `<p class="cen">${v[3]}.</p><p class="cen">Cả làng cảm ơn bạn.</p>`, '<button class="go" data-a="close">Tuyệt vời</button>'); if (S.vil === 2) after(.2, reground); buildGrid(); save(); checkQuest(); }
 let jobs = []; const after = (s, f) => jobs.push([T + s, f]);
 
 /* Trưởng làng: [việc, điều kiện, thưởng, lời dặn, khoá, chỗ cần tới]. Manh mối và tiến độ của việc về sau nằm ở QHINT, chỉ gợi chứ không chỉ tận nơi */
@@ -65,22 +66,36 @@ const QUEST = [
   ['Góp xây đèn đường cho làng', s => s.vil >= 1, 100, 'Nông trại cháu khá rồi, cùng làng xây thêm công trình nhé. Cột đèn cần gỗ, cháu đi hết đường về phía tây, lên Đồng Cỏ mà chặt. Đủ gỗ thì vào Xây dựng, mục Làng.', 'vil', () => (raw('go') >= 6 ? '#b3' : [92, 1200])],
   ['Sang giúp hàng xóm', s => s.st.help >= 2, 60, 'Bán anh em xa mua láng giềng gần. Mở Bản đồ, mục Hàng xóm, sang tưới cây bắt sâu giúp người ta. Hái trộm thì cũng được đấy, nhưng bị bắt là xấu mặt.', 'nei', '#bmap'],
   ['Ngủ một giấc cho khoẻ', s => s.st.sleep, 40, 'Làm mãi cũng ốm đấy cháu. Vạch xanh lá cạnh tên cháu là sức. Gần hết thì về nhà ngủ, hoặc mở kho lấy đồ ăn ra ăn.', 'sleep', () => [400, 330]],
-  ['Mở thêm đất vườn', s => s.plots.length > 12, 80], ['Nấu một món trong lò', s => s.st.cook >= 1, 80, 'Nông sản nấu lên bán được giá hơn nhiều. Ra lò nướng cạnh nhà thử một món xem.', 'cook', () => [690, 440]], ['Đặt 3 món trang trí', s => s.deco.length >= 3, 80], ['Dựng chuồng lớn', s => s.up.chuong >= 1, 120], ['Trồng một cây ăn quả', s => s.tree.some(t => t.k), 120], ['Lên nhà ngói', s => s.up.nha >= 2, 200, 'Lên nhà ngói thì ở được ba người làm. Thuê thêm thợ trồng trọt, chăn nuôi, bán hàng, bảo vệ, thợ xây, cháu đỡ phải làm tay từng việc.', 'house', '#b3'], ['Thuê người làm đầu tiên', s => s.men.length > 0, 200, 'Bấm nút Người làm ở thanh dưới để thuê. Nhớ trả lương đều, họ lên tay nghề thì làm nhanh hơn.', 'men', '#b5'], ['Bắt một tên trộm', s => s.st.thief >= 1, 150], ['Giao đủ 10 đơn hàng', s => s.st.order >= 10, 250], ['Đạt uy tín 75', s => s.rep >= 75, 300], ['Mở chợ phiên cho làng', s => s.vil >= 3, 400], ['Hái 12 luống đậu xanh', s => (s.ms?.dauxanh || 0) >= 12, 300], ['Bồi 4 luống lên đất thịt', () => soilCount(1) >= 4, 500], ['Hạ 20 con quái trong Rừng Cổ', s => (s.st.mobK || 0) >= 20, 500], ['Cường hoá đồ 5 lần', s => (s.st.forge || 0) >= 5, 600], ['Câu đủ 5 loài', s => Object.keys(s.alb).length >= 5, 600], ['Ra biển câu 3 con cá', s => (s.st.seaf || 0) >= 3, 900], ['Hạ Mộc Tinh', s => s.w?.boss[0] > 0, 1500],
-  ['Dựng nhà hai tầng', s => s.up.nha >= 3, 1500], ['Nuôi đủ 5 loài vật', s => new Set(s.ani.map(a => a.k)).size >= 5, 1500], ['Tìm một kho báu theo chai thư', s => (s.st.trea || 0) >= 1, 2000], ['Để được một giống đời 2', s => Object.keys(s.ms || {}).some(k => gen(k) >= 2), 2000], ['Đổi 3 món ở chợ đổi đồ', s => (s.st.swap || 0) >= 3, 1500], ['Hạ Hồ Tinh', s => s.w?.boss[1] > 0, 3000], ['Xuống tầng 5 Hang Sóng Vỗ', s => (s.st.mned || 0) >= 5, 2500], ['Mở trường làng', s => s.vil >= 4, 2500], ['Bồi 12 luống lên đất tơi', () => soilCount(2) >= 12, 3000], ['Có đủ 36 luống vườn', s => s.plots.length >= 36, 3000],
-  ['Trồng một cây ăn quả quý', s => s.tree.some(t => ['cam', 'vai', 'mit', 'saurieng'].includes(t.k)), 3000], ['Hạ Ngư Tinh', s => s.w?.boss[2] > 0, 5000], ['Sắm máy cày', s => s.own.includes('xe:maycay'), 4000], ['Thân thiết với một nhà hàng xóm', s => Object.values(s.nei).some(n => n.love >= 55), 4000], ['Tổ chức đêm hội làng', s => s.vil >= 5, 6000], ['Rèn vũ khí bậc 3', s => (s.w?.wp.t || 0) >= 2, 6000], ['Hạ Chằn Tinh', s => s.w?.boss[3] > 0, 10000],
-  ['Nuôi đủ 8 loài vật', s => new Set(s.ani.map(a => a.k)).size >= 8, 10000], ['Lên cấp 20', s => s.lv >= 20, 10000], ['Bồi được một luống phù sa', () => soilCount(4) >= 1, 12000], ['Để được một giống đời 4', s => Object.keys(s.ms || {}).some(k => gen(k) >= 4), 12000], ['Xây Miếu Thần Rừng', s => s.w?.b.mieu > 0, 12000], ['Hạ Đại Bàng', s => s.w?.boss[4] > 0, 25000], ['Lên cấp 30', s => s.lv >= 30, 50000]
+  ['Mở thêm đất vườn', s => s.plots.length > 12, 80], ['Nấu một món trong lò', s => s.st.cook >= 1, 80, 'Nông sản nấu lên bán được giá hơn nhiều. Ra lò nướng cạnh nhà thử một món xem.', 'cook', () => [690, 440]], ['Đặt 3 món trang trí', s => s.deco.length >= 3, 80], ['Dựng chuồng lớn', s => s.up.chuong >= 1, 120], ['Trồng một cây ăn quả', s => s.tree.some(t => t.k), 120], ['Lên nhà ngói', s => s.up.nha >= 2, 200, 'Lên nhà ngói thì ở được ba người làm. Thuê thêm thợ trồng trọt, chăn nuôi, bán hàng, bảo vệ, thợ xây, cháu đỡ phải làm tay từng việc.', 'house', '#b3'], ['Thuê người làm đầu tiên', s => s.men.length > 0, 200, 'Bấm nút Người làm ở thanh dưới để thuê. Nhớ trả lương đều, họ lên tay nghề thì làm nhanh hơn.', 'men', '#b5'], ['Bắt một tên trộm', s => s.st.thief >= 1, 150], ['Giao đủ 10 đơn hàng', s => s.st.order >= 10, 250], ['Đạt uy tín 75', s => s.rep >= 75, 300], ['Mở chợ phiên cho làng', s => s.vil >= 3, 400],
+  ['Hái 12 luống đậu xanh', s => (s.ms?.dauxanh || 0) >= 12, 300], ['Bồi 4 luống lên đất thịt', () => soilCount(1) >= 4, 500], ['Hái 5 luống cỡ to', s => (s.st.big || 0) >= 5, 500], ['Câu đủ 5 loài', s => Object.keys(s.alb).length >= 5, 600], ['Được một giải ở hội nông sản', s => (s.st.nsA || 0) >= 1, 900], ['Ra biển câu 3 con cá', s => (s.st.seaf || 0) >= 3, 900], ['Giao xong một hợp đồng dài ngày', s => (s.st.hd || 0) >= 1, 1500],
+  ['Dựng nhà hai tầng', s => s.up.nha >= 3, 1500], ['Nuôi đủ 5 loài vật', s => new Set(s.ani.map(a => a.k)).size >= 5, 1500], ['Gây được con giống 3 sao', s => (s.st.star || 0) >= 3, 2000], ['Tìm một kho báu theo chai thư', s => (s.st.trea || 0) >= 1, 2000], ['Để được một giống đời 2', s => Object.keys(s.ms || {}).some(k => gen(k) >= 2), 2000], ['Xay 10 mẻ ở cối gió', s => (s.st.mill || 0) >= 10, 1500], ['Đổi 3 món ở chợ đổi đồ', s => (s.st.swap || 0) >= 3, 1500], ['Mở trường làng', s => s.vil >= 4, 2500], ['Bồi 12 luống lên đất tơi', () => soilCount(2) >= 12, 3000], ['Có đủ 36 luống vườn', s => s.plots.length >= 36, 3000],
+  ['Trồng một cây ăn quả quý', s => s.tree.some(t => ['cam', 'vai', 'mit', 'saurieng'].includes(t.k)), 3000], ['Dựng nhà kính', s => s.up.kinh > 0, 3000], ['Thân thiết với một nhà hàng xóm', s => Object.values(s.nei).some(n => n.love >= 55), 4000], ['Ghi sổ 8 loại cây cỡ to', () => recN(2) >= 8, 4000], ['Đoạt giải nhất hội thi vật nuôi', s => (s.st.fairW || 0) >= 1, 4000], ['Sắm máy cày', s => s.own.includes('xe:maycay'), 5000],
+  ['Nuôi đủ 8 loài vật', s => new Set(s.ani.map(a => a.k)).size >= 8, 8000], ['Bồi 4 luống lên đất mỡ', () => soilCount(3) >= 4, 8000], ['Để được một giống đời 3', s => Object.keys(s.ms || {}).some(k => gen(k) >= 3), 8000], ['Dựng Miếu Thần Nông', s => s.up.mieu > 0, 8000], ['Ghi sổ 3 loại cây khổng lồ', () => recN(3) >= 3, 10000], ['Đoạt 3 giải nhất hội nông sản', s => (s.st.nsW || 0) >= 3, 12000], ['Tổ chức đêm hội làng', s => s.vil >= 5, 30000]
 ];
 /* Mạch truyện: mỗi chương bắt đầu ở một việc, có lời kể riêng. Làng xong chương nào thì mở thêm chỗ cho người làm (SLOTQ) */
 const CHAP = [['Trồng 4 luống rau muống', 'Mảnh vườn cũ'], ['Cấy một thửa lúa', 'Bén đất'], ['Mở thêm đất vườn', 'An cư'],
-  ['Mở chợ phiên cho làng', 'Gọi người về', 'Ngày trước làng mình đông vui lắm. Rồi cổng rừng sau vườn tự dưng mở, yêu tinh mò xuống, người ta bỏ đi dần. Có chợ thì người mới về, mà muốn yên thì phải có ai dám bước qua cái cổng đó.'],
-  ['Dựng nhà hai tầng', 'Tiếng động trong rừng', 'Mộc Tinh ngã rồi, mấy nhà đã dọn về lại. Nhưng đêm qua bác vẫn nghe tiếng cười trên đồi. Cháu dựng nhà cho vững, rồi mình tính tiếp.'],
-  ['Trồng một cây ăn quả quý', 'Mùa hội', 'Trường có trống, chợ có người. Lâu lắm rồi bác mới dám nghĩ tới chuyện mở hội. Chỉ sợ dưới đầm với trong hang chưa chịu yên.'],
-  ['Nuôi đủ 8 loài vật', 'Chúa tể đỉnh gió', 'Còn một con nữa thôi, con đã mở cái cổng ngày ấy. Nó ở trên đỉnh, nhìn xuống làng mình từng đêm. Chuẩn bị cho kỹ rồi hẵng lên.']];
+  ['Mở chợ phiên cho làng', 'Gọi người về', 'Ngày trước làng mình đông vui lắm. Rồi đất bạc màu, chợ vắng, người ta dắt nhau ra phố kiếm ăn. Có chợ thì người mới về, mà muốn người ta ở lại thì phải có đất tốt, hàng ngon.'],
+  ['Dựng nhà hai tầng', 'Có người dọn về', 'Nhà Bà Tư vừa có đứa cháu dọn về ở đấy. Nó bảo thấy chợ làng mình trên phố người ta đồn. Cháu dựng nhà cho đàng hoàng, để ai đi ngang cũng biết đất này sống được.'],
+  ['Trồng một cây ăn quả quý', 'Trống trường', 'Sáng nay bác nghe trống trường, đứng tần ngần mãi. Hai mươi năm rồi mới có tiếng trống đó. Giờ thì trồng cái gì cho lâu dài đi cháu, thứ mà đời sau còn hái.'],
+  ['Nuôi đủ 8 loài vật', 'Đêm hội', 'Hồi bác còn trẻ, cứ xong mùa là cả làng đốt lửa, nhảy tới khuya. Bác muốn thấy lại một lần. Nhưng mở hội thì phải ra hội: chuồng đầy, đất tốt, có quả to mà khoe.']];
 const qIdx = t => QUEST.findIndex(q => q[0] === t), chapI = (n = S.q) => CHAP.reduce((r, c, i) => qIdx(c[0]) <= n ? i : r, 0);
-const SLOTQ = ['Lên nhà ngói', 'Mở chợ phiên cho làng', 'Hạ Mộc Tinh', 'Có đủ 36 luống vườn', 'Hạ Chằn Tinh', 'Hạ Đại Bàng'], slotN = () => SLOTQ.filter(t => S.q > qIdx(t)).length;
+const SLOTQ = ['Lên nhà ngói', 'Mở chợ phiên cho làng', 'Dựng nhà hai tầng', 'Có đủ 36 luống vườn', 'Sắm máy cày', 'Để được một giống đời 3'], slotN = () => SLOTQ.filter(t => S.q > qIdx(t)).length;
 const qRb = n => n > 29 ? 5 : n > 19 ? 2 : 0;
 const VILH = s => `Muốn làng to thì phải đi từng bước, trước mắt làng đang cần ${(VIL[s.vil]?.[0] || 'nghỉ ngơi').toLowerCase()}. Tìm cái búa, rồi hỏi chuyện của cả làng. Gỗ, đá, cát thì lên Đồng Cỏ mà kiếm, gạch với xi măng ngoài tiệm có bán.`;
 const QHINT = {
+  'Hái 5 luống cỡ to': ['Trái to không phải tự nhiên đâu. Chạm vào luống đang lớn mà xem nó thiếu gì, rồi bù cho nó cái đó.', s => [s.st.big || 0, 5]],
+  'Được một giải ở hội nông sản': ['Ba ngày làng thi một kỳ, xem ai có quả nặng nhất. Có tấm biển cạnh vườn ghi cả đấy.', s => [s.st.nsA || 0, 1]],
+  'Giao xong một hợp đồng dài ngày': ['Buôn nhỏ thì sống qua ngày. Muốn khá thì phải dám nhận mối to. Hỏi ở bảng tin ấy.', s => [s.hd ? s.hd.got : 0, s.hd ? s.hd.n : 1]],
+  'Gây được con giống 3 sao': ['Con khoẻ ghép với con khoẻ, đời sau hơn đời trước. Sổ đàn để ở cổng chuồng.', s => [s.st.star || 0, 3]],
+  'Xay 10 mẻ ở cối gió': ['Cái cối quay không cả ngày kìa. Lúa ra gạo, ngô ra cám, để vậy phí lắm.', s => [s.st.mill || 0, 10]],
+  'Dựng nhà kính': ['Mùa đông mà vườn vẫn xanh thì chỉ có một cách. Phía trên vườn còn mảnh đất hẹp để trống.'],
+  'Ghi sổ 8 loại cây cỡ to': ['Giỏi một thứ là khéo tay, giỏi tám thứ mới là nông dân.', () => [recN(2), 8]],
+  'Đoạt giải nhất hội thi vật nuôi': ['Chải cho nó mượt, cho ăn no vào. Con nhiều sao thì khỏi phải lo.', s => [s.st.fairW || 0, 1]],
+  'Bồi 4 luống lên đất mỡ': ['Đất sẫm lại, bóp trong tay thấy dẻo. Tới lúc đó cháu sẽ biết.', () => [soilCount(3), 4]],
+  'Để được một giống đời 3': ['Giống gia truyền thì không ai bán đâu, chỉ có người trồng ra nó thôi.', s => [Math.max(0, ...Object.values(s.ms || {})), GEN[2]]],
+  'Dựng Miếu Thần Nông': ['Được mùa thì phải nhớ ơn đất. Bên hông nhà cháu có chỗ dựng cái miếu nhỏ vừa đẹp.'],
+  'Ghi sổ 3 loại cây khổng lồ': ['Hồi trẻ bác từng hái quả bí hai người khiêng. Kể chẳng ai tin.', () => [recN(3), 3]],
+  'Đoạt 3 giải nhất hội nông sản': ['Một lần thì người ta bảo may. Ba lần thì hết cãi.', s => [s.st.nsW || 0, 3]],
   'Mở thêm đất vườn': ['Mảnh đất sát vườn cháu có ai cắm cái biển gỗ, chắc là muốn bán.', s => [s.plots.length, 13]],
   'Đặt 3 món trang trí': ['Nhà cửa trống trơn thế kia, khách tới cũng buồn. Cửa hàng dạo này nhiều đồ xinh lắm.', s => [s.deco.length, 3]],
   'Dựng chuồng lớn': ['Con vật to thì không chui vừa cái chuồng gà đâu. Chuyện dựng xây cứ tìm cái búa.'],
@@ -93,31 +108,17 @@ const QHINT = {
   'Trồng một cây ăn quả quý': ['Cam, vải, mít, sầu riêng. Giống quý lớn chậm, nhưng ăn được cả đời.'],
   'Nuôi đủ 5 loài vật': ['Chuồng đông mà toàn một giống thì buồn. Kiếm thêm bạn cho chúng nó đi.', s => [new Set(s.ani.map(a => a.k)).size, 5]],
   'Có đủ 36 luống vườn': ['Cái biển gỗ cạnh vườn vẫn còn đó.', s => [s.plots.length, 36]],
-  'Lên cấp 20': ['Cứ thong thả, làm gì cũng ra kinh nghiệm cả.', s => [s.lv, 20]],
   'Nuôi đủ 8 loài vật': ['Có giống phải mua, có giống chỉ dịp lễ mới gặp.', s => [new Set(s.ani.map(a => a.k)).size, 8]],
   'Đổi 3 món ở chợ đổi đồ': ['Ngoài phố có chỗ chẳng ai dùng tiền, đồ lấy đồ.', s => [s.st.swap || 0, 3]],
-  'Hạ 20 con quái trong Rừng Cổ': ['Sau vườn có cái cổng cũ. Mang theo đồ ăn rồi hẵng bước qua.', s => [s.st.mobK || 0, 20]],
-  'Cường hoá đồ 5 lần': ['Gỗ với quặng nhặt trong rừng đừng bán vội. Chỗ cổng rừng có lò rèn đấy.', s => [s.st.forge || 0, 5]],
-  'Hạ Mộc Tinh': ['Tre trong rừng dạo này biết đi. Đi hết rừng tre khắc gặp kẻ đứng sau.'],
-  'Hạ Hồ Tinh': ['Qua khỏi rừng tre là đồi. Con cáo già trên đó khôn lắm, đừng đứng yên một chỗ.'],
-  'Hạ Ngư Tinh': ['Đầm sâu quanh năm sủi bọt. Nó không thích ai lảng vảng gần mặt nước.'],
   'Ra biển câu 3 con cá': ['Đường làng chạy tới phố, mà phố cũng chưa phải là hết đường. Có mùi muối trong gió đấy.', s => [s.st.seaf || 0, 3]],
   'Tìm một kho báu theo chai thư': ['Sóng hay đưa vào mấy cái chai có giấy bên trong. Cứ câu, cứ nhặt vỏ sò, rồi đọc cho kỹ.'],
-  'Xuống tầng 5 Hang Sóng Vỗ': ['Vách đá ngoài biển có cái miệng hang. Con số khắc trên đá không phải để trang trí đâu.', s => [s.st.mned || 0, 5]],
   'Thân thiết với một nhà hàng xóm': ['Của cho không bằng cách cho. Mỗi nhà thích một thứ, để ý là biết.', s => [Math.max(0, ...Object.values(s.nei).map(n => n.love)), 55]],
   'Hái 12 luống đậu xanh': ['Đất làng mình trồng mãi một thứ nên bạc cả màu. Ông bà ngày xưa cứ xen vào một vụ đậu.', s => [s.ms?.dauxanh || 0, 12]],
   'Bồi 4 luống lên đất thịt': ['Đất nó nhớ đấy cháu. Cứ mỗi vụ một thứ khác thì nó dày lên. Muốn xem luống nào ra sao thì mở khay hạt giống.', () => [soilCount(1), 4]],
   'Để được một giống đời 2': ['Mùa nào hái xong cũng chừa lại ít hạt đẹp nhất. Chịu khó một thứ cho tới nơi, hạt nó khác hẳn.', s => [Math.max(0, ...Object.values(s.ms || {})), GEN[1]]],
   'Bồi 12 luống lên đất tơi': ['Một luống tốt thì dễ. Cả vườn tốt mới ra dáng nông dân.', () => [soilCount(2), 12]],
   'Sắm máy cày': ['Ba mươi mấy luống mà cúi mãi thì gãy lưng. Bác thấy trên phố người ta ngồi mà gặt.'],
-  'Bồi được một luống phù sa': ['Đất sẫm như bã cà phê, bốc lên tơi ra trong tay. Cả đời bác mới thấy hai lần.', () => [Math.floor(Math.max(0, ...S.plots.map((_, i) => so(i).x))), SOILX[3]]],
-  'Để được một giống đời 4': ['Giống gia truyền thì không ai bán đâu, chỉ có người trồng ra nó thôi.', s => [Math.max(0, ...Object.values(s.ms || {})), GEN[3]]],
   'Mở trường làng': [VILH, s => [s.vil, 4]],
-  'Rèn vũ khí bậc 3': ['Rèn đủ tay thì món đồ cũ hoá món đồ mới. Tinh hoa của lũ yêu tinh cũng có lúc dùng tới.'],
-  'Xây Miếu Thần Rừng': ['Rừng cho mình nhiều thứ rồi. Gỗ lim, ngọc, tinh hoa, dựng lại cho thần rừng một chỗ đi cháu.'],
-  'Lên cấp 30': ['Chỉ còn thời gian thôi. Bác tin cháu.', s => [s.lv, 30]],
-  'Hạ Chằn Tinh': ['Hang đá có tiếng thở. Ngày xưa Thạch Sanh cũng vào đúng chỗ đó.'],
-  'Hạ Đại Bàng': ['Lên chỗ cao nhất, gió to nhất, rồi nhìn lên trời.'],
   'Mở chợ phiên cho làng': [VILH, s => [s.vil, 3]],
   'Tổ chức đêm hội làng': [VILH, s => [s.vil, 5]],
 };

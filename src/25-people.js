@@ -17,12 +17,12 @@ function person(L, dir, fr) {
   const HB = y0 - 62; if (girl && !back) { if (L.hair === 1) f(sm([-27, HB - 6], [0, HB - 24], [27, HB - 6], [30, HB + 26], [18, HB + 35], [-18, HB + 35], [-30, HB + 26]), dk(hc, .86)); else for (const s of [-1, 1]) f(sm([s * 24, HB - 4], [s * 38, HB + 2], [s * 41, HB + 18], [s * 33, HB + 30], [s * 26, HB + 18]), hc, { h: 2 }); }
   if (L.bo && !back) BO[L.bo][4]?.(y0); // áo choàng nằm sau người
   // chân
-  const leg = (x, up) => { f(rr(x - 5.5, -18 + up, 11, 14, 4), pt, { d: 2 }); f(sm([x - 6, -6 + up], [x + 5, -7 + up], [x + 8, -1 + up], [x + 3, 1 + up], [x - 6, 1 + up]), L.shoe || '#7a5138', { d: 2 }); };
+  const leg = (x, up) => { f(rr(x - 5.5, -18 + up, 11, 14, 4), pt, { d: 2 }); f(sm([x - 6, -6 + up], [x + 5, -7 + up], [x + 8, -1 + up], [x + 3, 1 + up], [x - 6, 1 + up]), L.shoe || '#7a5138', { d: 2 }); if (!L.bo) PTL[L.pants]?.(x, up, sk); };
   if (side) { leg(w1 ? 7 : w2 ? -7 : -4, w2 ? -4 : 0); leg(w1 ? -7 : w2 ? 7 : 4, w1 ? -4 : 0); } else { leg(-7, w1 ? -5 : 0); leg(7, w2 ? -5 : 0); }
-  const arm = (s, r) => at(s * (side ? 7 : 13), -35 + y0, 1, r, () => { f(rr(-6, -4, 12, 17, 5), sh, { d: 0, w: 2 }); f(el(0, 13, 4.8), sk, { d: 1.5 }); }), up = fr === 3;
+  const arm = (s, r) => at(s * (side ? 7 : 13), -35 + y0, 1, r, () => { f(rr(-6, -4, 12, 17, 5), !L.bo && SLEEVE[L.shirt] || sh, { d: 0, w: 2 }); f(el(0, 13, 4.8), sk, { d: 1.5 }); }), up = fr === 3;
   if (side) arm(-1, w1 ? -.7 : w2 ? .7 : .1); else if (!up) { arm(-1, w1 ? -.1 : .45); arm(1, w2 ? .1 : -.45); }
   // thân
-  if (girl && L.skirt) f(sm([-12, -38 + y0], [12, -38 + y0], [15, -24 + y0], [20, -11 + y0], [0, -8 + y0], [-20, -11 + y0], [-15, -24 + y0]), sh, { h: 2 }); else { f(sm([-12, -39 + y0], [12, -39 + y0], [16, -24 + y0], [14, -13 + y0], [-14, -13 + y0], [-16, -24 + y0]), sh, { h: 2 }); if (L.bo) { BO[L.bo][2](y0, X, back); if (back) BO[L.bo][4]?.(y0); } else if (!back) { f(rr(-14, -20 + y0, 28, 9, 2), pt, { d: 0, w: 2 }); for (const s of [-1, 1]) { st(ln([s * 8 + X * .6, -38 + y0], [s * 8 + X * .6, -20 + y0]), pt, 3.4); fl(el(s * 8 + X * .6, -20 + y0, 2), '#ffd95a'); } } else { st(ln([-9, -38 + y0], [8, -18 + y0]), pt, 4); st(ln([9, -38 + y0], [-8, -18 + y0]), pt, 4); f(rr(-14, -20 + y0, 28, 9, 2), pt, { d: 0, w: 2 }); } }
+  if (girl && L.skirt) f(sm([-12, -38 + y0], [12, -38 + y0], [15, -24 + y0], [20, -11 + y0], [0, -8 + y0], [-20, -11 + y0], [-15, -24 + y0]), sh, { h: 2 }); else { f(sm([-12, -39 + y0], [12, -39 + y0], [16, -24 + y0], [14, -13 + y0], [-14, -13 + y0], [-16, -24 + y0]), sh, { h: 2 }); if (L.bo) { BO[L.bo][2](y0, X, back); if (back) BO[L.bo][4]?.(y0); } else { SHD[L.shirt || 0]?.(y0, X * .6, back); waist(L, y0, X, back, pt); } }
   if (L.khan) f(sm([-13, -41 + y0], [0, -37 + y0], [13, -41 + y0], [12, -33 + y0], [0, -30 + y0], [-12, -33 + y0]), L.khan, { d: 2 });
   if (up) { arm(-1, 2.6); arm(1, -2.6); } else if (side) arm(1, w1 ? .7 : w2 ? -.7 : -.15);
   // đầu
