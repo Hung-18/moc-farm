@@ -1,14 +1,14 @@
 /* ───── Heo ở chuồng: ăn rau thừa, hàng kém, nuôi lấy cân rồi xuất chuồng theo giá trong ngày ───── */
 const GRASS = k => BEAST[k][3] === 'co', KGMAX = 120, KGOK = 60, kgOf = a => a.kg ??= Math.min(90, 10 + (a.n || 0) * 14);
-const pigFood = () => Object.keys(S.inv).filter(k => tier(k) === 'l' && (SEED[base(k)] || FRUIT[base(k)]) && raw(k) > 0).sort((a, b) => PRICE[base(a)] - PRICE[base(b)])[0] || ['raumuong', 'khoailang', 'ngo'].find(k => good(k) > 5);
+const pigFood = () => Object.keys(S.inv).filter(k => tier(k) === 'l' && (SEED[base(k)] || FRUIT[base(k)]) && raw(k) > 0).sort((a, b) => PRICE[base(a)] - PRICE[base(b)])[0] || (raw('camc') ? 'camc' : 0) || ['raumuong', 'khoailang', 'ngo'].find(k => good(k) > 5);
 // giá heo hơi đổi mỗi 3 tiếng, 13 tới 21 xu một cân
 const hogB = () => Math.floor(now() / 10800), hogP = (b = hogB()) => 13 + Math.floor(hash(b, 77) * 9);
 function feedPig(a, hired) {
   if (a.t) { a.love = T + 1.2; a.lov = 1; SND.cry('heo'); say(kgOf(a) < KGMAX ? `${Math.floor(kgOf(a))} cân, đói sau ${mmss(BEAST.heo[4] - now() + a.t)}` : `${KGMAX} cân, xuất chuồng được rồi`, a.x, a.y - 100); return; }
-  const k = pigFood(); if (!k) { SND.no(); if (!hired) UI.toast('Heo ăn hàng kém, rau muống, khoai lang hoặc ngô. Trong kho đang hết', 'raumuong'); return; }
-  if (tier(k)) give(k, -1); else take(k, 1, ['', '_h']); a.t = now(); a.hc = null; a.sick = 0; S.st.feed++; SND.eat(); burst(k, a.x, a.y - 30); give('phan', 2); burst('phan', a.x, a.y - 20, 2); xp(4); save(); checkQuest();
+  const k = pigFood(); if (!k) { SND.no(); if (!hired) UI.toast('Heo ăn hàng kém, cám, rau muống, khoai lang hoặc ngô. Trong kho đang hết', 'raumuong'); return; }
+  if (tier(k)) give(k, -1); else take(k, 1, ['', '_h']); a.cm = +(k === 'camc'); a.t = now(); a.hc = null; a.sick = 0; S.st.feed++; SND.eat(); burst(k, a.x, a.y - 30); give('phan', 2); burst('phan', a.x, a.y - 20, 2); xp(4); save(); checkQuest();
 }
-function pigTick(a) { if (!a.t || a.dz || now() - a.t < BEAST.heo[4]) return; const o = kgOf(a); a.kg = Math.min(KGMAX, o + 10 + starOf(a) + (a.lov ? 2 : 0)); a.t = a.lov = 0; a.hc = S.ct; if (o < KGOK && a.kg >= KGOK) { UI.toast('Heo đủ 60 cân, xuất chuồng được rồi', 'heo'); SND.quest(); checkQuest(); } }
+function pigTick(a) { if (!a.t || a.dz || now() - a.t < BEAST.heo[4]) return; const o = kgOf(a); a.kg = Math.min(KGMAX, o + 10 + starOf(a) + (a.lov ? 2 : 0) + (a.cm ? 4 : 0)); a.t = a.lov = 0; a.hc = S.ct; if (o < KGOK && a.kg >= KGOK) { UI.toast('Heo đủ 60 cân, xuất chuồng được rồi', 'heo'); SND.quest(); checkQuest(); } }
 ITEM.heo = () => at(-1, 24, .56, 0, () => ANI.heo(0));
 
 /* ───── Phối giống: con sau có sao theo bố mẹ, may thì hơn một sao. Sao cao cho hàng ngon hơn và bán được giá ───── */

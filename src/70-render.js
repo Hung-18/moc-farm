@@ -66,7 +66,7 @@ function render() {
   if (fish) { const b = fish.s === 'bite', y = fish.y + (b ? 6 + Math.sin(T * 40) * 2 : fish.n0 > T ? 2 + Math.sin(T * 22) * 3 : Math.sin(T * 2.6) * 2); G.strokeStyle = '#fff'; G.lineWidth = 1; G.beginPath(); G.moveTo(Math.round((P.x - 40) * PX), Math.round((P.y - 92) * PX)); G.quadraticCurveTo(Math.round((P.x - 120) * PX), Math.round((P.y - 70) * PX), Math.round(fish.x * PX), Math.round((y - 8) * PX)); G.stroke(); put(spr('can', 66, 74, 60, 68, () => st(ln([0, -20], [-44, -56]), LN, 6) || st(ln([0, -20], [-44, -56]), '#c98a50', 2.4)), P.x + 4, P.y - 36); put(spr('phao', 24, 30, 12, 20, () => { f(el(0, -4, 8, 9), '#fff', { d: 0 }); f(sm([-8, -5], [0, -14], [8, -5]), '#ee4b3a', { d: 0 }); }), fish.x, y); if (b) put(spr('hoi', 40, 56, 20, 50, () => { f(rr(-6, -46, 12, 28, 4), '#ffd23f', { d: 2 }); f(el(0, -8, 7), '#ffd23f', { d: 2 }); }), P.x, P.y - 130); }
   if (!guest) for (const s of S.cook) if (s.r) { add2(690, 446, s.k); break; } if (!guest && S.ord.some(o => o && canOrder(o))) add2(591, 1112, 'coin');
   const bob = Math.round(Math.sin(T * 3.2) * 1.5) / PX; for (const [x, y, k] of over) put(bubble(k), x, y + bob + 20);
-  drawFx();
+  drawFx(); wxDraw();
   if (!guest && S.plots.length < 36) { const [x, y] = plotXY(S.plots.length); put(signSpr(), x, y + 26); }
   if (edit && edit !== 'pick' && PC && MOUSE.w) { const [mx, my] = MOUSE.w, x = Math.round(mx / 32) * 32, y = Math.round(my / 16) * 16; put(decoSpr(edit), x, y, { a: decoOK(x, y) ? .8 : .3 }); }
   // bướm ban ngày, đom đóm ban đêm
