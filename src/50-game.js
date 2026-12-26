@@ -70,11 +70,11 @@ function fxTick(dt) {
 const JOY = { x: 0, y: 0 };
 function step(dt) {
   if (wild) return wildStep(dt);
-  T += dt; const spd = ill() || S.en < 15 ? 150 : (RIDE[mount()?.k] || VEH[vehOn()]?.[3] || 230) * (BF('run') ? 1.25 : 1) * (1 + fit('run'));
+  T += dt; const spd = ill() || S.en < 15 ? 140 : (RIDE[mount()?.k] || VEH[vehOn()]?.[3] || WALK) * (BF('run') ? 1.25 : 1) * (1 + fit('run'));
   // người chơi
   let kx = (KEY.KeyD || KEY.ArrowRight ? 1 : 0) - (KEY.KeyA || KEY.ArrowLeft ? 1 : 0), ky = (KEY.KeyS || KEY.ArrowDown ? 1 : 0) - (KEY.KeyW || KEY.ArrowUp ? 1 : 0); if (Math.hypot(JOY.x, JOY.y) > .2) { kx = JOY.x; ky = JOY.y; } P.act -= dt; P.mv = false;
   if ((kx || ky) && !UI.isOpen()) { P.path = []; P.q = []; if (fish) { fish = null; UI.tip(''); } const l = Math.hypot(kx, ky), vx = kx / l * spd * dt, vy = ky / l * spd * dt; if (!blocked(P.x + vx, P.y)) P.x += vx; if (!blocked(P.x, P.y + vy)) P.y += vy; face(kx, ky); P.mv = true; CAM.px = CAM.py = 0; }
-  else if (P.path.length && P.act <= 0) { const [x, y] = P.path[0], dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy), m = spd * dt; if (d <= m) { P.x = x; P.y = y; P.path.shift(); if (!P.path.length && P.go) { const g = P.go; P.go = null; g(); } } else { P.x += dx / d * m; P.y += dy / d * m; face(dx, dy); } P.mv = true; }
+  else if (P.path.length && P.act <= 0) { let m = spd * dt; P.mv = true; /* tới góc rẽ thì đi tiếp phần còn lại, để khung hình thưa không làm chậm bước */ while (m > 0 && P.path.length) { const [x, y] = P.path[0], dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy); if (d <= m) { P.x = x; P.y = y; m -= d; P.path.shift(); if (!P.path.length && P.go) { const g = P.go; P.go = null; g(); break; } } else { P.x += dx / d * m; P.y += dy / d * m; face(dx, dy); m = 0; } } }
   else if (P.q.length && P.act <= 0) { const t = P.q[0], dx = t.x - P.x, dy = t.y - P.y, d = Math.hypot(dx, dy); if (t.a === 'water' && S.can <= 0) { const [x, y] = waterAt(); P.q.unshift({ a: 'fill', x, y }); say('Hết nước, ra múc thêm'); } else if (d < (t.plot ? 74 : 30)) { P.q.shift(); face(dx, dy - 22, 1); t.plot ? doPlot(t.i, t.a) : (P.dir = S.up.gieng ? 2 : 1, P.f = true, fillCan()); } else if (t.plot && P.x > FIELD.x - 40 && P.x < FIELD.x + 545 && P.y > FIELD.y - 30 && P.y < FIELD.y + 470) { const m = spd * 1.25 * dt; P.x += dx / d * m; P.y += dy / d * m; face(dx, dy); P.mv = true; } else { P.path = route(P.x, P.y, t.x, t.y); if (!P.path.length) P.q.shift(); } }
   if (P.mv) { const n = Math.floor(P.ph); P.ph += dt * 7.5; if (Math.floor(P.ph) !== n && n % 2 === 0) SND.step(); }
   // con vật

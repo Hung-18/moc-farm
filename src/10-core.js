@@ -33,7 +33,7 @@ function spr(key, w, h, ax, ay, fn) { // kích thước và gốc tính theo đ�
 }
 const flip = s => s.fl ||= (() => { const e = document.createElement('canvas'); e.width = s.w; e.height = s.h; const x = e.getContext('2d'); x.translate(s.w, 0); x.scale(-1, 1); x.drawImage(s.e, 0, 0); return { e, w: s.w, h: s.h, ax: s.w - s.ax, ay: s.ay }; })();
 function put(s, x, y, o) { // x, y theo đơn vị thế giới, luôn rơi đúng ô pixel
-  if (o?.f) s = flip(s); const X = Math.round(x * PX) - s.ax, Y = Math.round(y * PX) - s.ay; if (!o || !(o.k || o.sy || o.a)) return G.drawImage(s.e, X, Y);
-  if (o.a) G.globalAlpha = o.a; if (o.sy) { const H = Math.round(s.h * o.sy); G.drawImage(s.e, 0, 0, s.w, s.h, X, Y + Math.round(s.ay * (1 - o.sy)), s.w, H); } else if (o.k) { const n = 5; for (let j = 0; j < s.h; j += n) G.drawImage(s.e, 0, j, s.w, Math.min(n, s.h - j), X + Math.round(o.k * Math.max(0, s.ay - j)), Y + j, s.w, Math.min(n, s.h - j)); } else G.drawImage(s.e, X, Y); G.globalAlpha = 1;
+  if (o?.f) s = flip(s); const X = Math.round(x * PX) - s.ax, Y = Math.round(y * PX) - s.ay; if (X > V.cx + V.w + 12 || Y > V.cy + V.h + 12 || X + s.w < V.cx - 12 || Y + s.h < V.cy - 12) return; /* ngoài màn thì khỏi vẽ, đỡ tốn pin */ if (!o || !(o.k || o.sy || o.a)) return G.drawImage(s.e, X, Y);
+  if (o.a) G.globalAlpha = o.a; if (o.sy) { const H = Math.round(s.h * o.sy); G.drawImage(s.e, 0, 0, s.w, s.h, X, Y + Math.round(s.ay * (1 - o.sy)), s.w, H); } else if (o.k) { const n = s.h > 70 ? 5 : 9; for (let j = 0; j < s.h; j += n) G.drawImage(s.e, 0, j, s.w, Math.min(n, s.h - j), X + Math.round(o.k * Math.max(0, s.ay - j)), Y + j, s.w, Math.min(n, s.h - j)); } else G.drawImage(s.e, X, Y); G.globalAlpha = 1;
 }
 const shadow = (x, y, rx) => put(spr('sh' + Math.round(rx / 4), rx * 2 + 8, rx + 8, rx + 4, rx / 2 + 4, () => fl(el(0, 0, rx, rx * .36), '#000')), x, y, { a: .17 });

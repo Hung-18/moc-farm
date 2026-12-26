@@ -110,4 +110,4 @@ function forge(w) { const g = RW()[w], q = gearCost(g); if (!canPay(q)) return; 
 const WBUILD = { nhakinh: ['Nhà kính', 'Cây nào cũng lớn như hợp mùa, quanh năm', { go: 40, quang: 25, ngoc: 8, coin: 5000 }, () => true, 'bapcai'], mieu: ['Miếu Thần Rừng', 'Mọi cây trong vườn lớn nhanh hơn 10%', { go: 60, ngoc: 15, vay: 6, coin: 12000 }, () => bossN(2) > 0, 'vay'] };
 function wbuild(k) { const B = WBUILD[k]; if (RW().b[k] || !B[3]() || !canPay(B[2])) return; payAll(B[2]); S.w.b[k] = 1; SND.up(); UI.toast(`${B[0]} đã xong!`, B[4]); UI.forest('nha'); save(); }
 /* Thú cưỡi: con đã lớn trong chuồng */
-const RIDE = { trau: 300, huou: 350, tuanloc: 380, lan: 360, dadieu: 400 }, mount = () => !guest && S.ani.find(a => a.rd && RIDE[a.k] && adult(a));
+const WALK = 205, RIDE = { trau: 260, huou: 305, tuanloc: 330, lan: 315, dadieu: 350 }, mount = () => !guest && S.ani.find(a => a.rd && RIDE[a.k] && adult(a));
