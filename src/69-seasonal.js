@@ -10,11 +10,11 @@ function millGo(k, n) { const m = MILL[k]; if (S.mill || !Object.entries(m[0]).e
 function millTake() { const m = S.mill; if (!m || millLeft() > 0) return; S.mill = null; give(m.k, MILL[m.k][2] * m.n); S.st.mill = (S.st.mill || 0) + m.n; xp(6 * m.n); SND.quest(); burst(m.k, P.x, P.y - 60, 4); save(); UI.mill(); checkQuest(); }
 THING.find(o => o.k === 'coixay').a = () => UI.mill();
 
-/* ───── Thời tiết xấu: báo trước nửa tiếng, che vườn kịp thì không sao. Vắng nhà thì bỏ qua ───── */
-const WX = { bao: ['Giông bão', 'Gió quật cây non, một phần luống thành hàng kém'], han: ['Nắng hạn', 'Đất khô rất nhanh, phải tưới liên tục'], suong: ['Sương muối', 'Lá cháy vì lạnh, một phần luống thành hàng kém'] }, WXL = 5400, WXD = 300, wxB = () => Math.floor(now() / WXL), wxAt = b => b * WXL + 3600;
-const wxK = b => { if (window.__test) return window.__wx || ''; const h = hash(b, 91), s = Math.floor(wxAt(b) / SLEN) % 4; return S.lv < 6 || h < .5 ? '' : s === 3 ? 'suong' : s === 1 && h < .85 ? 'han' : 'bao'; };
+/* ───── Thời tiết xấu: báo trước 15 phút. Che thì yên, để trần thì đánh cược lấy của lạ. Vắng nhà thì bỏ qua ───── */
+const WX = { bao: ['Giông bão', 'Gió làm hỏng một phần luống, nhưng luống nào bị sét đánh thì giá gấp 5'], han: ['Nắng hạn', 'Đất khô rất nhanh. Luống đủ nước thì có khi đẫm nắng, giá gấp 3'], suong: ['Sương muối', 'Lạnh làm hỏng một phần luống, nhưng có luống ướp sương, giá gấp 3'] }, WXL = 2400, WXD = 300, wxB = () => Math.floor(now() / WXL), wxAt = b => b * WXL + 1500;
+const wxK = b => { if (window.__test) return window.__wx || ''; const h = hash(b, 91), s = Math.floor(wxAt(b) / SLEN) % 4; return S.lv < 6 || h < .25 ? '' : s === 3 ? 'suong' : s === 1 && h < .85 ? 'han' : 'bao'; };
 // cho: đang chờ tới, dang: đang xảy ra
-const wx = () => { const b = wxB(), k = wxK(b), d = wxAt(b) - now(); return !k || d > 1800 || d < -WXD ? null : { b, k, d, on: d <= 0 }; }, wxNow = () => { const w = wx(); return w?.on ? w.k : ''; };
+const wx = () => { if (S.wc && S.wc.e > now()) return { b: 'g' + Math.round(S.wc.e), k: S.wc.k, d: S.wc.e - WXD - now(), on: true }; const b = wxB(), k = wxK(b), d = wxAt(b) - now(); return !k || d > 900 || d < -WXD ? null : { b, k, d, on: d <= 0 }; }, wxNow = () => { const w = wx(); return w?.on ? w.k : ''; };
 const WXC = { go: 3, lua: 6 }, WXP = () => 40 + S.lv * 4; let wxT = 0;
 function wxTick() {
   if (T < wxT || !S.name) return; wxT = T + 1; const w = wx(); $('#cw').parentElement.lastElementChild.classList.toggle('warn', !!w); if (!w) return;

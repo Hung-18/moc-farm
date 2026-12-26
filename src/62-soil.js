@@ -8,7 +8,7 @@ const NEEDG = { dau: ['cachua', 1], bapcai: ['carot', 1], bi: ['ngo', 1], ot: ['
 const seedOpen = k => SEED[k][1] > 98 || SEED[k][1] <= S.lv && (!NEEDG[k] || S.sd?.includes(k) || gen(NEEDG[k][0]) >= NEEDG[k][1]);
 const soilT = (i, k) => (so(i).m < 30 ? 1.3 : 1) * (1 - .05 * soilR(i)) * (1 - .03 * gen(k));
 /* Gieo: đất bỏ trống tự hồi, để qua đêm là hồi gần đủ */
-function plantAt(i, k) { const s = so(i); if (s.f) s.m = Math.min(100, s.m + Math.min(40, (now() - s.f) / 50)); s.f = 0; const p = S.plots[i] = newPlot(k); p.so = soilT(i, k); return p; }
+function plantAt(i, k) { const s = so(i); if (s.f) s.m = Math.min(100, s.m + Math.min(40, (now() - s.f) / 50)); s.f = 0; const p = S.plots[i] = newPlot(k); p.so = soilT(i, k); const tm = S.tam?.[k]; if (tm?.length) mkAdd(i, tm.shift()); return p; }
 const soilBonus = i => (soilR(i) > 2 ? 1 : 0) - (so(i).m < 30 ? 1 : 0), soilQ = i => soilR(i) * .06 + (so(i).m > 75 ? .1 : 0);
 function soilUse(i, k, ph) {
   const s = so(i), r = soilR(i), same = s.l === k, l = SEED[k][1]; s.m = clamp(s.m + (LEGU.includes(k) ? 14 : same ? -14 : -5) + (ph ? 10 : 0), 0, 100); if (!same) s.x += (l > 98 ? 2 : 1 + l / 5) * (s.m < 30 ? .5 : 1); s.l = k; s.f = now();
@@ -19,7 +19,7 @@ function soilUse(i, k, ph) {
 /* Mỗi chương có trần cấp: muốn lên nữa phải đi tiếp truyện. Kinh nghiệm dư được giữ tới đầy vạch */
 const LVCAP = [5, 8, 11, 14, 18, 23, LMAX], capLv = () => Math.max(S.lv, LVCAP[chapI()]);
 /* Tính năng mở dần: khoá nào thuộc việc nào thì hiện từ việc đó */
-const GATES = { b2: 'Nhận nuôi một bé thú cưng', b4: 'Nhận nuôi một bé thú cưng', b3: 'Xây giếng cạnh vườn', b5: 'Thuê người làm đầu tiên', bmap: 'Sang giúp hàng xóm', town: 'Mở thêm đất vườn', rung: 'Hạ 20 con quái trong Rừng Cổ', sea: 'Ra biển câu 3 con cá' }, GATEN = { b2: 'Cửa hàng', b4: 'Thú cưng', b3: 'Xây dựng', b5: 'Người làm', bmap: 'Bản đồ', town: 'đường ra Thị trấn', rung: 'Rừng Cổ', sea: 'đường ra Bãi biển' };
+const GATES = { b2: 'Nhận nuôi một bé thú cưng', b4: 'Nhận nuôi một bé thú cưng', b3: 'Xây giếng cạnh vườn', b5: 'Thuê người làm đầu tiên', bmap: 'Sang giúp hàng xóm', town: 'Mở thêm đất vườn', rung: 'Mở chợ phiên cho làng', sea: 'Ra biển câu 3 con cá' }, GATEN = { b2: 'Cửa hàng', b4: 'Thú cưng', b3: 'Xây dựng', b5: 'Người làm', bmap: 'Bản đồ', town: 'đường ra Thị trấn', rung: 'Rừng Cổ', sea: 'đường ra Bãi biển' };
 const openF = k => S.q >= qIdx(GATES[k]), GATEWHY = { town: 'Đường ra phố còn đang sửa, nghe bảo trưởng làng lo vụ đó', rung: 'Cổng rừng đóng im ỉm. Làng còn vắng quá, chưa ai dám mở', sea: 'Qua phố là hết đường. Hình như phía sau còn gió biển' };
 /* Công trình lớn cần vật liệu, có tiền thôi chưa đủ */
 const BMAT = { chuong: [, { go: 8 }, { go: 20, quang: 20 }], nha: [{ lua: 20 }, { go: 24, quang: 16, thachanh: 8 }], binh: [, { quang: 6 }], tuoi: [{ quang: 12 }, { quang: 24, thachanh: 6 }, { quang: 40, thachanh: 14, ngoc: 4 }] };

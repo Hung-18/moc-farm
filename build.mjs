@@ -1,5 +1,7 @@
 import fs from 'fs';
 const js = fs.readdirSync('src').filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync('src/' + f, 'utf8')).join('\n'), h = fs.readFileSync('src/page.html', 'utf8');
+// Mọi file dùng chung một phạm vi: hai hàm trùng tên thì hàm sau đè hàm trước mà không báo gì
+const fns = [...js.matchAll(/^(?:async )?function\*? ([\w$]+)/gm)].map(m => m[1]), dup = fns.filter((n, i) => fns.indexOf(n) !== i); if (dup.length) throw new Error('Trùng tên hàm: ' + dup);
 fs.writeFileSync('index.html', h.replace('/*SRC*/', () => "'use strict';{\n" + js + '\n}')); fs.writeFileSync('test.html', h.replace('/*SRC*/', () => js + '\nwindow.__e=s=>eval(s);').replace('<head>', '<head><script>window.__test=1</script>'));
 console.log(js.length);
 // Bản đưa lên Render
