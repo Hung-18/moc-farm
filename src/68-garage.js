@@ -1,0 +1,5 @@
+/* ───── Nhà xe: xe cất ở đây, chiếc nào đang rảnh thì đậu trước cửa ───── */
+const GRX = 940, GRY = 1122;
+BLD.nhaxe = () => { f(rr(-74, -84, 148, 86, 3), '#8fb7c9', { d: 6 }); for (let x = -62; x < 72; x += 18) st(ln([x, -82], [x, 0]), 'rgba(50,80,100,.35)', 2); f(rr(-56, -62, 112, 64, 3), '#3c3a48', { d: 0 }); for (const y of [-60, -52, -44]) f(rr(-56, y, 112, 7, 1), '#d9dde2', { d: 0, w: 2 }); f(sm([-88, -78], [-74, -112], [74, -112], [88, -78], [0, -84]), '#e58a3a', { d: 6, h: 3 }); f(rr(-26, -108, 52, 20, 3), '#fff1cf', { d: 3 }); for (const x of [-11, 11]) f(el(x, -96, 5.5), '#fff1cf', { d: 0, w: 2.4 }); st(ln([-11, -96], [-2, -104], [6, -104], [11, -96]), LN, 2.2); };
+THING.push({ k: 'nhaxe', x: GRX, y: GRY, s: [200, 134, 100, 122], a: () => UI.garage() }); RECT.nhaxe = [866, 1074, 1014, 1126]; SPOT.push(['Nhà xe', 940, 1060, GRX, 1172]);
+function garageDraw(add) { if (guest) return; Object.keys(VEH).filter(k => S.own.includes('xe:' + k) && S.vk !== k).forEach((k, i) => add(GRY + 26, () => { const x = GRX + [-40, 34, 104][i]; shadow(x, GRY + 26, 24); if (k === 'maycay') return put(vehSpr(k, 0), x, GRY + 26); put(vehSpr(k, 0), x, GRY + 26); })); }
