@@ -4,7 +4,7 @@ const bMan = () => S.men.find(m => m.j === 'xay'), bRate = () => { const m = bMa
 function doBuild(k) {
   const B = BUILD[k], l = S.up[k] - (k === 'nha' ? 1 : 0); if (l >= B[2].length || S.lv < B[3][l] || bOf(k)) return;
   if (S.bq.length >= bMax()) return UI.toast(bMan() ? 'Thợ đang làm hai công trình rồi' : 'Đang xây dở một công trình. Thuê thợ xây thì làm được hai', 'xp');
-  if (!pay(bk(B[2][l]))) return; const d = BTIME[k][l]; S.bq.push({ k, w: d, d, t: now() }); UI.close(); SND.plant(); UI.toast(`Bắt đầu xây ${B[0].toLowerCase()}, xong sau ${mmss(bLeft(bOf(k)))}`, 'xp'); save();
+  const mt = BMAT[k]?.[l]; if (mt && !canPay(mt)) return UI.toast('Còn thiếu vật liệu', Object.keys(mt)[0]); if (!pay(bk(B[2][l]))) return; if (mt) payAll(mt); const d = BTIME[k][l]; S.bq.push({ k, w: d, d, t: now() }); UI.close(); SND.plant(); UI.toast(`Bắt đầu xây ${B[0].toLowerCase()}, xong sau ${mmss(bLeft(bOf(k)))}`, 'xp'); save();
 }
 function bDone(b) {
   const k = b.k, p = BSPOT[k]; S.bq.splice(S.bq.indexOf(b), 1); S.up[k]++; if (k === 'binh') S.can = canMax(); SND.up(); const m = bMan(); if (m) m.xp += 10;

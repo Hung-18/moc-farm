@@ -3,6 +3,13 @@ const SKIN = ['#ffdcbc', '#f7c79b', '#dda274'], HAIRC = ['#4a3028', '#2f2a33', '
 const dk = (h, k = .8) => { const n = parseInt(h.slice(1), 16); return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v * k)).join()})`; };
 const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
 function eye(x, y, k = 1, shut) { x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2; if (shut) { px(x - 4, y + 2, 8, 2, LN); px(x - 6, y, 2, 2, LN); return px(x + 4, y, 2, 2, LN); } const w = k < 1 ? 4 : 6; px(x - 2, y - 6, w, 14, '#2e1b22'); px(x - 4 + (k < 1 ? 2 : 0), y - 4, w + (k < 1 ? 0 : 2), 10, '#2e1b22'); px(x - 2, y + 2, w - 2, 4, '#8a5138'); px(x - 2, y - 4, 2, 4, '#fff'); }
+/* Cỡ nhỏ ngoài bản đồ: mắt, má, miệng đặt đúng từng điểm ảnh, thu nhỏ thẳng từ cỡ to thì mặt bị nhoè */
+let mini = 0; const mp = (x, y, w, h, col) => { const u = 1 / (SM * PX); px(Math.round(x / u) * u, Math.round(y / u) * u, w * u, h * u, col); };
+function miniFace(L, side, fr, ey) {
+  const X = side ? [1, 17] : [-15, 9], shut = fr > 2; for (const [i, x] of X.entries()) { mp(x + (i ? 5 : -5) * (side && i ? .2 : 1), ey + 9, 2, 1, '#f79c84'); if (shut) { mp(x, ey + 1, 2, 1, '#2e1b22'); continue; } mp(x, ey - 4, 2, 4, '#2e1b22'); mp(x, ey - 4, 1, 1, '#fff'); }
+  if (L.kinh) for (const x of X) { mp(x - 2, ey - 5, 4, 3, L.kinh > 1 ? '#33303c' : 'rgba(210,240,255,.6)'); mp(x + 9, ey - 5, 2, 1, LN); }
+  const m = (X[0] + X[1]) / 2 + 2; if (!L.beard) fr === 3 ? mp(m, ey + 8, 2, 2, '#c94a46') : mp(m, ey + 9, 2, 1, '#a5553f');
+}
 function person(L, dir, fr) {
   const sk = SKIN[L.skin || 0], hc = HAIRC[L.hc || 0], sh = BO[L.bo]?.[0] || SHIRT[L.shirt || 0], pt = BO[L.bo]?.[1] || L.pants || '#5a6f94', girl = L.g === 'nu', side = dir === 1, back = dir === 2, w1 = fr === 1, w2 = fr === 2, y0 = w1 || w2 ? -2 : 0, X = side ? 5 : 0, big = L.big || 1;
   c.save(); c.scale(big, big);
@@ -21,12 +28,13 @@ function person(L, dir, fr) {
   const H = y0 - 62; if (!back) for (const s of side ? [-1] : [-1, 1]) f(el(s * 27, H + 4, 5, 6), sk, { d: 1.5 });
   const face = mir([0, H - 26], [19, H - 21], [27.5, H - 3], [24, H + 14], [13, H + 22], [0, H + 23.5]); f(face, back ? hc : sk, { h: back ? 3 : 0, s: 'rgba(190,90,60,.16)' });
   if (!back) {
-    const ex = side ? [2, 20] : [-12, 12], ey = H + 4; eye(ex[0], ey, 1, fr === 4 || fr === 3); eye(ex[1], ey, side ? .82 : 1, fr === 4 || fr === 3); if (girl && fr !== 4 && fr !== 3) { px(ex[0] - 6, ey - 4, 2, 2, LN); if (!side) px(ex[1] + 4, ey - 4, 2, 2, LN); }
+    const ex = side ? [2, 20] : [-12, 12], ey = H + 4; if (!mini) { eye(ex[0], ey, 1, fr === 4 || fr === 3); eye(ex[1], ey, side ? .82 : 1, fr === 4 || fr === 3); if (girl && fr !== 4 && fr !== 3) { px(ex[0] - 6, ey - 4, 2, 2, LN); if (!side) px(ex[1] + 4, ey - 4, 2, 2, LN); }
     for (const [i, x] of ex.entries()) { fl(el(x + (i ? 5.5 : -5.5) * (side && i ? .3 : 1), ey + 9.5, side && i ? 3 : 4.6, 2.8), 'rgba(244,120,96,.42)'); st(ln([x - 3.5, ey - 11], [x, ey - 12.3], [x + 3.5, ey - 11.3]), L.gray ? '#a9a29c' : dk(hc, .9), 2.2); }
     if (L.kinh) for (const [i, x] of ex.entries()) { const w = side && i ? 6 : 9; f(rr(x - w, ey - 9, w * 2, 17, L.kinh > 1 ? 3 : 8), L.kinh > 1 ? '#33303c' : 'rgba(210,240,255,.4)', { d: 0, w: 2.4 }); if (L.kinh > 1) px(x - w + 4, ey - 6, 4, 3, '#8a90a8'); if (i) st(ln([ex[0] + 9, ey - 1], [x - w, ey - 1]), LN, 2.4); }
-    if (L.mask) { px(-24, ey - 8, 50, 4, LN); px(-24, ey + 8, 50, 4, LN); px(-24, ey - 8, 6, 20, LN); px(20, ey - 8, 6, 20, LN); }
-    const mx = (ex[0] + ex[1]) / 2; if (fr === 3) f(sm([mx - 5, ey + 8], [mx + 5, ey + 8], [mx, ey + 15]), '#c94a46', { w: 2, d: 0 }); else st(ln([mx - 4, ey + 9], [mx, ey + 11.6], [mx + 4, ey + 9]), LN, 2.2);
-    if (L.beard) { f(sm([mx - 21, ey + 4], [mx - 12, ey + 9], [mx, ey + 7], [mx + 12, ey + 9], [mx + 21, ey + 4], [mx + 20, ey + 17], [mx + 12, ey + 25], [mx, ey + 33], [mx - 12, ey + 25], [mx - 20, ey + 17]), '#f4f0ea', { d: 4, w: 2 }); fl(el(mx, ey + 14, 4.4, 3), '#c94a46'); for (const s of [-1, 1]) f(sm([mx, ey + 7], [mx + s * 8, ey + 6], [mx + s * 14, ey + 10], [mx + s * 7, ey + 13]), '#fffdf8', { d: 0, w: 1.8 }); }
+    } if (L.mask) { px(-24, ey - 8, 50, 4, LN); px(-24, ey + 8, 50, 4, LN); px(-24, ey - 8, 6, 20, LN); px(20, ey - 8, 6, 20, LN); }
+    const mx = (ex[0] + ex[1]) / 2; if (mini) ; else if (fr === 3) f(sm([mx - 5, ey + 8], [mx + 5, ey + 8], [mx, ey + 15]), '#c94a46', { w: 2, d: 0 }); else st(ln([mx - 4, ey + 9], [mx, ey + 11.6], [mx + 4, ey + 9]), LN, 2.2);
+    if (L.beard) { f(sm([mx - 21, ey + 4], [mx - 12, ey + 9], [mx, ey + 7], [mx + 12, ey + 9], [mx + 21, ey + 4], [mx + 20, ey + 17], [mx + 12, ey + 25], [mx, ey + 33], [mx - 12, ey + 25], [mx - 20, ey + 17]), '#f4f0ea', { d: 4, w: 2 }); fl(el(mx, ey + 14, 4.4, 3), '#c94a46'); for (const s of [-1, 1]) f(sm([mx, ey + 7], [mx + s * 8, ey + 6], [mx + s * 14, ey + 10], [mx + s * 7, ey + 13]), '#fffdf8', { d: 0, w: mini ? 0 : 1.8 }); }
+    if (mini) miniFace(L, side, fr, ey);
     // tóc mái
     const g = L.gray ? '#d9d3ca' : hc; if (girl) f(sm([-28, H + 6], [-29, H - 12], [-16, H - 27], [2, H - 30], [20, H - 25], [29, H - 10], [28, H + 6], [23, H - 5], [13, H - 11], [7, H - 5], [-3, H - 12], [-13, H - 5], [-22, H - 6]), g, { h: 3 }); else f(sm([-28, H + 1], [-31, H - 13], [-20, H - 27], [-8, H - 33], [2, H - 29], [14, H - 34], [25, H - 23], [30, H - 9], [27, H + 1], [21, H - 9], [13, H - 7], [6, H - 13], [-3, H - 6], [-11, H - 13], [-20, H - 6]), g, { h: 3 });
   } else { if (girl && L.hair === 1) f(sm([-28, H - 8], [0, H - 27], [28, H - 8], [29, H + 26], [14, H + 36], [-14, H + 36], [-29, H + 26]), hc, { h: 3 }); else if (girl) for (const s of [-1, 1]) f(sm([s * 22, H - 2], [s * 38, H + 2], [s * 40, H + 18], [s * 32, H + 30], [s * 25, H + 18]), hc, { h: 2 }); st(ln([-14, H - 14], [0, H - 19], [14, H - 14]), 'rgba(255,255,255,.22)', 4); }
@@ -52,7 +60,7 @@ function person(L, dir, fr) {
 const lookKey = L => [L.g, L.skin, L.hc, L.shirt, L.hat, L.hair, L.pants, L.khan, L.big, L.gray, L.beard, L.skirt, L.mask, L.kinh, L.bo].join();
 const personSpr = (L, dir, fr) => spr('p' + lookKey(L) + dir + fr, 108, 132, 54, 124, () => person(L, dir, fr));
 /* Người và thú cưng ngoài bản đồ vẽ nhỏ hơn cho cân với nhà cửa; ảnh trong bảng vẫn dùng personSpr cỡ to cho rõ mặt */
-const SM = .8, manSpr = (L, dir, fr) => spr('q' + lookKey(L) + dir + fr, 88, 108, 44, 100, () => at(0, 0, SM, 0, () => person(L, dir, fr)));
+const SM = .66, manSpr = (L, dir, fr) => spr('q' + lookKey(L) + dir + fr, 76, 92, 38, 84, () => { mini = 1; at(0, 0, SM, 0, () => person(L, dir, fr)); mini = 0; });
 
 /* ───── Con vật: quay phải, khung 0 đứng, 1–2 bước, 4 nhắm mắt ───── */
 const beady = (x, y, k = 1, shut) => shut ? st(ln([x - 3.5 * k, y], [x, y + 2 * k], [x + 3.5 * k, y]), LN, 2.2) : (fl(el(x, y, 3.2 * k, 4.2 * k), '#33242a'), fl(el(x - 1 * k, y - 1.6 * k, 1.3 * k), '#fff')), cheek = (x, y, k = 1) => fl(el(x, y, 4 * k, 2.6 * k), 'rgba(246,120,100,.45)');
