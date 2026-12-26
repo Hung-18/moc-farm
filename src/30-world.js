@@ -62,6 +62,8 @@ function paintGround() {
   f(rr(FIELD.x - 18, FIELD.y - 18, FIELD.w * 6 + 36, FIELD.h * 6 + 36, 16), '#b07a4a', { d: 0, l: '#7a4e30', w: 5 });
   // sân chuồng
   fl(rr(PEN[0], PEN[1] - 10, PEN[2] - PEN[0], PEN[3] - PEN[1] + 6, 26), '#a5d568'); for (let i = 0; i < 60; i++) { const x = PEN[0] + 20 + R(i, 41) * 550, y = PEN[1] + R(i, 42) * 340; st(ln([x - 6, y], [x + 6, y - 3]), i % 2 ? '#e8cf74' : '#d8b04a', 2.4); }
+  // chuồng heo: nền gạch, vũng bùn, máng ăn
+  f(rr(1984, 716, 156, 150, 8), '#c9a27c', { d: 0, l: '#8f6a40', w: 5 }); for (let y = 722, r = 0; y < 860; y += 16, r++) for (let x = 1990 + r % 2 * 12; x < 2124; x += 26) fl(rr(x, y, 23, 13, 1), r % 3 ? '#d9b48c' : '#cfa67c'); fl(cloud(2084, 826, 24, 7), '#8a5f42'); fl(cloud(2080, 824, 16, 6), '#6f4a34'); f(rr(1996, 726, 92, 18, 4), '#a5683c', { d: 3 }); fl(rr(2002, 730, 80, 9, 2), '#8fc94f');
   // ao
   const ring = m => sm(...Array.from({ length: 18 }, (_, i) => { const a = i / 18 * TAU, k = 1 + Math.sin(a * 3 + 1) * .05 + Math.sin(a * 5) * .025; return [POND.x + Math.cos(a) * (POND.rx + m) * k, POND.y + Math.sin(a) * (POND.ry + m * .8) * k]; })); f(ring(24), '#eacb8c', { d: 0, l: '#b98f55', w: 5 }); f(ring(6), '#2f86c4', { d: 0, w: 0 }); fl(ring(-6), '#4fb0e8'); c.save(); c.clip(ring(-6)); fl(shift(ring(-40), 0, 12), '#5fc0f2'); fl(shift(ring(-90), 0, 18), '#74cdf6'); c.restore();
   for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; if (Math.cos(a) > .82) continue; const x = POND.x + Math.cos(a) * (POND.rx + 16), y = POND.y + Math.sin(a) * (POND.ry + 14); f(sm([x - 11, y + 4], [x - 8, y - 7], [x + 5, y - 9], [x + 12, y + 3]), i % 3 ? '#c9c3b4' : '#aaa393', { d: 3 }); }
